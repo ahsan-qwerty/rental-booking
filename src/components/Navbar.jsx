@@ -12,7 +12,7 @@ export default function Navbar() {
 
       {user ? (
         <div className="flex gap-4 items-center">
-          <span>Hello, {user.name}</span>
+          <span>Hello, {user.full_name}</span>
           <button
             className="border px-3 py-1 rounded"
             onClick={logout}
@@ -21,7 +21,10 @@ export default function Navbar() {
           </button>
         </div>
       ) : (
+        <div className="flex gap-4 items-center">
         <Link href="/login">Login</Link>
+        <Link href="/signup">Signup</Link>
+        </div>
       )}
     </nav>
   );

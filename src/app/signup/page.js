@@ -55,7 +55,7 @@ export default function SignupPage() {
     }
   };
 
-  { loading && user ? <p>Loading...</p> : (
+  return (
     <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
       <div className="w-full max-w-md rounded-lg border bg-white p-6 shadow-sm">
         <h1 className="mb-4 text-center text-xl font-bold text-gray-900">
@@ -90,5 +90,5 @@ export default function SignupPage() {
           </Button>
         </form>
       </div>
-    </main>)}
+    </main>)
 }

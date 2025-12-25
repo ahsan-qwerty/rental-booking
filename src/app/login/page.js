@@ -47,87 +47,44 @@ export default function ApplicantLoginPage() {
     }
   };
 
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
+      <div className="w-full max-w-md rounded-lg border bg-white p-6 shadow-sm">
+        <h1 className="mb-4 text-center text-xl font-bold text-gray-900">
+          Applicant Login
+        </h1>
 
-  if (loading && user) return <p>Loading...</p>;
+        {errorMsg && (
+          <p className="mb-2 rounded bg-red-100 px-3 py-2 text-red-600 text-sm">
+            {errorMsg}
+          </p>
+        )}
 
-  {loading && user ? <p>Loading...</p> : (  <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-    <div className="w-full max-w-md rounded-lg border bg-white p-6 shadow-sm">
-      <h1 className="mb-4 text-center text-xl font-bold text-gray-900">
-        Applicant Login
-      </h1>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <input
+            name="email"
+            placeholder="Email"
+            required
+            className="rounded-md border px-3 py-2 text-sm shadow-sm w-full"
+            value={form.email}
+            onChange={handleChange}
+          />
 
-      {errorMsg && (
-        <p className="mb-2 rounded bg-red-100 px-3 py-2 text-red-600 text-sm">
-          {errorMsg}
-        </p>
-      )}
+          <input
+            name="password"
+            type="password"
+            placeholder="Password"
+            required
+            className="rounded-md border px-3 py-2 text-sm shadow-sm w-full"
+            value={form.password}
+            onChange={handleChange}
+          />
 
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <input
-          name="email"
-          placeholder="Email"
-          required
-          className="rounded-md border px-3 py-2 text-sm shadow-sm w-full"
-          value={form.email}
-          onChange={handleChange}
-        />
-
-        <input
-          name="password"
-          type="password"
-          placeholder="Password"
-          required
-          className="rounded-md border px-3 py-2 text-sm shadow-sm w-full"
-          value={form.password}
-          onChange={handleChange}
-        />
-
-        <Button type="submit" className="mt-2 w-full">
-          Login
-        </Button>
-      </form>
-    </div>
-  </main>)}
+          <Button type="submit" className="mt-2 w-full">
+            Login
+          </Button>
+        </form>
+      </div>
+    </main>
+  );
 }
-
-// return (
-
-//   <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-//     <div className="w-full max-w-md rounded-lg border bg-white p-6 shadow-sm">
-//       <h1 className="mb-4 text-center text-xl font-bold text-gray-900">
-//         Applicant Login
-//       </h1>
-
-//       {errorMsg && (
-//         <p className="mb-2 rounded bg-red-100 px-3 py-2 text-red-600 text-sm">
-//           {errorMsg}
-//         </p>
-//       )}
-
-//       <form onSubmit={handleSubmit} className="space-y-4">
-//         <input
-//           name="email"
-//           placeholder="Email"
-//           required
-//           className="rounded-md border px-3 py-2 text-sm shadow-sm w-full"
-//           value={form.email}
-//           onChange={handleChange}
-//         />
-
-//         <input
-//           name="password"
-//           type="password"
-//           placeholder="Password"
-//           required
-//           className="rounded-md border px-3 py-2 text-sm shadow-sm w-full"
-//           value={form.password}
-//           onChange={handleChange}
-//         />
-
-//         <Button type="submit" className="mt-2 w-full">
-//           Login
-//         </Button>
-//       </form>
-//     </div>
-//   </main>
-// );
