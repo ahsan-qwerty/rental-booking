@@ -1,18 +1,25 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
+import { useAuth } from '@/context/AuthContext';
 
 export default function SignupPage() {
   const router = useRouter();
+  const { user } = useAuth();
   const [form, setForm] = useState({
     organization: '',
     full_name: '',
     email: '',
     password: '',
   });
-
+  useEffect(() => {
+    console.log("user: ", user);
+    if (user) {
+      router.replace("/");
+    }
+  }, [user, router]);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -48,7 +55,7 @@ export default function SignupPage() {
     }
   };
 
-  return (
+  { loading && user ? <p>Loading...</p> : (
     <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
       <div className="w-full max-w-md rounded-lg border bg-white p-6 shadow-sm">
         <h1 className="mb-4 text-center text-xl font-bold text-gray-900">
@@ -83,6 +90,5 @@ export default function SignupPage() {
           </Button>
         </form>
       </div>
-    </main>
-  );
+    </main>)}
 }
