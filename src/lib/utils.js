@@ -14,7 +14,7 @@ export const applicantSchema = {
     maxLength: 150,
     placeholder: 'e.g. Ministry of Commerce',
   },
-  name: {
+  full_name: {
     label: 'Name of Focal Person',
     type: 'text',
     required: true,
@@ -26,21 +26,26 @@ export const applicantSchema = {
     required: true,
     maxLength: 100,
   },
-  contact: {
+  contact_number: {
     label: 'Contact No. (Mobile / Landline)',
     type: 'tel',
     required: true,
     pattern: '^[0-9+\\- ]{7,20}$',
+  },
+  office_address: {
+    label: 'Office Address',
+    type: 'textarea',
+    required: true,
+    maxLength: 300,
   },
   email: {
     label: 'Email Address',
     type: 'email',
     required: true,
   },
-  officeAddress: {
-    label: 'Office Address',
-    type: 'textarea',
+  password: {
+    label: 'Password',
+    type: 'password',
     required: true,
-    maxLength: 300,
   },
 };

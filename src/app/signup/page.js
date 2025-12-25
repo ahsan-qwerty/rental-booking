@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/context/AuthContext';
+import { applicantSchema } from '@/lib/utils';
 
 export default function SignupPage() {
   const router = useRouter();
@@ -23,9 +24,8 @@ export default function SignupPage() {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
+  const handleChange = (key, value) => {
+    setForm((prev) => ({ ...prev, [key]: value }));
   };
 
   const handleSubmit = async (e) => {
@@ -57,7 +57,7 @@ export default function SignupPage() {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-      <div className="w-full max-w-md rounded-lg border bg-white p-6 shadow-sm">
+      <div className="max-w-7xl rounded-lg border bg-white p-6 shadow-sm">
         <h1 className="mb-4 text-center text-xl font-bold text-gray-900">
           Applicant Signup
         </h1>
@@ -69,18 +69,18 @@ export default function SignupPage() {
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          {['organization', 'full_name', 'email', 'password'].map((field) => (
-            <div className="flex flex-col gap-1" key={field}>
+          {Object.entries(applicantSchema).map(([key, config]) => (
+            <div className="flex flex-col gap-1" key={key}>
               <label className="text-sm font-medium text-gray-900">
-                {field.charAt(0).toUpperCase() + field.slice(1)}
+                {config.label}
               </label>
               <input
-                name={field}
-                type={field === 'password' ? 'password' : 'text'}
+                name={key}
+                type={config.type === 'password' ? 'password' : 'text'}
                 required
                 className="rounded-md border px-3 py-2 text-sm shadow-sm"
-                value={form[field]}
-                onChange={handleChange}
+                value={form[key]}
+                onChange={(e) => handleChange(key, e.target.value)}
               />
             </div>
           ))}
