@@ -407,18 +407,18 @@ export default function Home() {
         <section className="flex flex-col gap-2 rounded-lg border border-gray-200 bg-white p-4 md:flex-row md:items-center md:justify-between">
           <p className="text-xs text-gray-600">
             On submission, this information will be used to generate a price
-            quotation and administrative preview. No external API calls are made
+            quotation. No external API calls are made
             at this stage.
           </p>
           <div className="flex justify-end gap-2">
-            <Button
+            {/* <Button
               type="button"
               variant="secondary"
               disabled={!canSubmit}
               onClick={handleAdminPreview}
             >
               Admin Preview
-            </Button>
+            </Button> */}
             <Button type="submit" disabled={!canSubmit}>
               Generate Quotation
             </Button>
