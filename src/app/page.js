@@ -1,17 +1,27 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
-import {
-  calculateDays,
-  calculateVehicleCost,
-  calculateTotalCost,
-} from "@/lib/pricing";
-import { isVehicleAvailable } from "@/lib/availability";
-import { VEHICLE_OPTIONS } from "@/lib/constants";
-import { applicantSchema } from "@/lib/utils";
+import { calculateTotalCost } from "@/lib/pricing";
 import Protected from "@/components/Protected";
+import DatePicker from "react-datepicker";
+
+/* ----------------------------------
+   Helpers
+-----------------------------------*/
+
+const formatDateLocal = (date) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+};
+
+const parseDateLocal = (dateStr) => {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  return new Date(y, m - 1, d);
+};
 
 /* ----------------------------------
    Initial State
@@ -20,6 +30,7 @@ import Protected from "@/components/Protected";
 const emptyVehicle = (id) => ({
   id,
   vehicleType: "",
+  dates: [], // array of selected individual days (YYYY-MM-DD)
   dateFrom: "",
   dateTo: "",
   days: 0,
@@ -28,14 +39,6 @@ const emptyVehicle = (id) => ({
 });
 
 const initialState = {
-  applicant: {
-    organization: "",
-    name: "",
-    designation: "",
-    contact: "",
-    email: "",
-    officeAddress: "",
-  },
   purpose: "",
   sopAccepted: false,
   vehicles: [emptyVehicle("1")],
@@ -43,17 +46,29 @@ const initialState = {
   status: "DRAFT",
 };
 
-/* ----------------------------------
-   Component
------------------------------------*/
-
 export default function Home() {
   const [requisition, setRequisition] = useState(initialState);
-  const router = useRouter();
+  // NEW: fetched from backend
+  const [vehicleOptions, setVehicleOptions] = useState([]);
 
-  /* ----------------------------------
-     Generic Change Handler
-  -----------------------------------*/
+  useEffect(() => {
+    fetch("http://localhost/tdap-bp-cars-backend/api/vehicles/list.php")
+      .then((res) => res.json())
+      .then((data) => {
+        setVehicleOptions(
+          data.vehicles.map((v) => ({
+            value: v.id.toString(),
+            // label: `${v.name} — Rs ${v.daily_rent}/day`,
+            label: `${v.name}`,
+            daily_rent: v.daily_rent,
+            late_charges: v.late_charges,
+          }))
+        );
+      })
+      .catch(() => setVehicleOptions([]));
+  }, []);
+
+  const router = useRouter();
 
   const handleChange = (path, value) => {
     setRequisition((prev) => {
@@ -66,7 +81,7 @@ export default function Home() {
       }
       ref[keys[0]] = value;
 
-      // Recalculate vehicle derived fields
+      // 🔹 recalc derived for each vehicle
       updated.vehicles = updated.vehicles.map(deriveVehicle);
       updated.totalCost = calculateTotalCost(updated.vehicles);
 
@@ -74,17 +89,28 @@ export default function Home() {
     });
   };
 
-  /* ----------------------------------
-     Vehicle Helpers
-  -----------------------------------*/
-
   const deriveVehicle = (vehicle) => {
-    const days = calculateDays(vehicle.dateFrom, vehicle.dateTo);
+    const dates = Array.isArray(vehicle.dates) ? [...vehicle.dates] : [];
+    dates.sort();
+
+    const days = dates.length;
+    const dateFrom = days ? dates[0] : "";
+    const dateTo = days ? dates[days - 1] : "";
+
+    const selectedVehicle = vehicleOptions.find(
+      (opt) => opt.value === vehicle.vehicleType
+    );
+    const dailyRent = selectedVehicle ? Number(selectedVehicle.daily_rent || 0) : 0;
+    const estimatedCost = days * dailyRent;
+
     return {
       ...vehicle,
+      dates,
+      dateFrom,
+      dateTo,
       days,
-      available: isVehicleAvailable(vehicle),
-      estimatedCost: calculateVehicleCost({ ...vehicle, days }),
+      available: days > 0,
+      estimatedCost,
     };
   };
 
@@ -102,22 +128,69 @@ export default function Home() {
     );
   };
 
-  /* ----------------------------------
-     Exclusive Vehicle Logic
-  -----------------------------------*/
-
   const getAvailableVehicleOptions = (currentIndex) => {
     const selected = requisition.vehicles
       .filter((_, idx) => idx !== currentIndex)
       .map((v) => v.vehicleType)
       .filter(Boolean);
 
-    return VEHICLE_OPTIONS.filter((opt) => !selected.includes(opt.value));
+    // console.log("vehicleOptions: ", vehicleOptions);
+
+    return vehicleOptions.filter((opt) => !selected.includes(opt.value));
   };
 
-  /* ----------------------------------
-     Form Submission
-  -----------------------------------*/
+  const loadVehicleAvailability = (vehicleIndex, vehicleId) => {
+    if (!vehicleId) return;
+
+    const today = new Date();
+    const startStr = formatDateLocal(today);
+    const horizon = new Date();
+    horizon.setMonth(horizon.getMonth() + 3); // next 3 months, UI-only choice
+    const endStr = formatDateLocal(horizon);
+
+    fetch(
+      "http://localhost/tdap-bp-cars-backend/api/vehicles/availability.php",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          vehicle_id: vehicleId,
+          start: startStr,
+          end: endStr,
+        }),
+      }
+    )
+      .then((res) => res.json())
+      .then((data) => {
+        if (!data || data.error) return;
+
+        // Prefer explicit unavailable_dates; fall back to days summary
+        const unavailableFromField = Array.isArray(data.unavailable_dates)
+          ? data.unavailable_dates
+          : [];
+        const unavailableFromSummary = Array.isArray(data.days)
+          ? data.days
+              .filter((d) => d.available === false)
+              .map((d) => d.date)
+          : [];
+
+        const disabledDates = Array.from(
+          new Set([...unavailableFromField, ...unavailableFromSummary])
+        );
+
+        setRequisition((prev) => {
+          const updated = structuredClone(prev);
+          const vehicle = updated.vehicles[vehicleIndex];
+          if (!vehicle) return prev;
+
+          vehicle.disabledDates = disabledDates;
+          return updated;
+        });
+      })
+      .catch(() => {
+        // silently ignore for now; UI will just not disable any dates
+      });
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -131,18 +204,29 @@ export default function Home() {
     router.push(`/qoute?data=${encoded}`);
   };
 
-  const handleAdminPreview = () => {
-    const encoded = encodeURIComponent(
-      JSON.stringify({ ...requisition, status: "SUBMITTED" })
-    );
-    router.push(`/admin-preview?data=${encoded}`);
-  };
-
   const canSubmit = requisition.sopAccepted;
 
-  /* ----------------------------------
-     JSX
-  -----------------------------------*/
+  const toggleVehicleDay = (vehicleIndex, jsDate) => {
+    if (!jsDate) return;
+    const dateStr = formatDateLocal(jsDate);
+
+    setRequisition((prev) => {
+      const updated = structuredClone(prev);
+      const vehicle = updated.vehicles[vehicleIndex];
+      if (!vehicle) return prev;
+
+      const current = Array.isArray(vehicle.dates) ? vehicle.dates : [];
+      const exists = current.includes(dateStr);
+      const next = exists
+        ? current.filter((d) => d !== dateStr)
+        : [...current, dateStr];
+
+      vehicle.dates = next;
+      updated.vehicles[vehicleIndex] = deriveVehicle(vehicle);
+      updated.totalCost = calculateTotalCost(updated.vehicles);
+      return updated;
+    });
+  };
 
   return (
     <Protected>
@@ -156,57 +240,6 @@ export default function Home() {
               REQUISITION FORM FOR BULLETPROOF VEHICLES OF TDAP ON RENT BASIS
             </h1>
           </header>
-
-          {/* Applicant Info */}
-          <section className="rounded-lg border border-gray-200 bg-white p-5 md:p-6">
-            <p className="mt-2 text-sm text-gray-700">
-              Please complete all fields carefully. This form is for official
-              use only and will be used to generate an internal quotation and
-              administrative preview.
-            </p>
-            <h2 className="mb-4 text-lg font-semibold text-gray-900">
-              Applicant Information
-            </h2>
-            <div className="grid gap-4 md:grid-cols-2">
-              {Object.entries(applicantSchema).map(([key, config]) => {
-                const value = requisition.applicant[key] || "";
-
-                const commonProps = {
-                  id: key,
-                  name: key,
-                  required: config.required,
-                  maxLength: config.maxLength,
-                  placeholder: config.placeholder,
-                  className:
-                    "mt-1 w-full rounded border px-3 py-2 text-sm focus:border-blue-900 focus:outline-none focus:ring-1 focus:ring-blue-900",
-                  value,
-                  onChange: (e) =>
-                    handleChange(`applicant.${key}`, e.target.value),
-                };
-
-                return (
-                  <div key={key}>
-                    <label
-                      htmlFor={key}
-                      className="text-sm font-medium text-gray-900"
-                    >
-                      {config.label}
-                    </label>
-
-                    {config.type === "textarea" ? (
-                      <textarea rows={3} {...commonProps} />
-                    ) : (
-                      <input
-                        type={config.type}
-                        pattern={config.pattern}
-                        {...commonProps}
-                      />
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </section>
 
           {/* Purpose */}
           <section className="rounded-lg border border-gray-200 bg-white p-5 md:p-6">
@@ -274,12 +307,16 @@ export default function Home() {
                     <select
                       id={`vehicle-${v.id}`}
                       value={v.vehicleType}
-                      onChange={(e) =>
+                      onChange={(e) => {
+                        const newType = e.target.value;
                         handleChange(
                           `vehicles.${i}.vehicleType`,
-                          e.target.value
-                        )
-                      }
+                          newType
+                        );
+                        if (newType) {
+                          loadVehicleAvailability(i, newType);
+                        }
+                      }}
                       className="rounded-md border border-gray-300 bg-white px-2 py-2 text-sm text-gray-900 shadow-sm focus:border-blue-900 focus:outline-none focus:ring-1 focus:ring-blue-900"
                     >
                       <option value="">Select vehicle</option>
@@ -290,41 +327,33 @@ export default function Home() {
                       ))}
                     </select>
                   </div>
-
-                  <div className="flex flex-col gap-1">
-                    <label
-                      htmlFor={`from-${v.id}`}
-                      className="text-sm font-medium text-gray-900"
-                    >
-                      Date From
+                  <div className="flex flex-col gap-1 md:col-span-2">
+                    <label className="text-sm font-medium text-gray-900">
+                      Select Days (click each required day)
                     </label>
-                    <input
-                      id={`from-${v.id}`}
-                      type="date"
-                      value={v.dateFrom}
-                      onChange={(e) =>
-                        handleChange(`vehicles.${i}.dateFrom`, e.target.value)
+                    <DatePicker
+                      inline
+                      selected={null}
+                      onChange={(date) => toggleVehicleDay(i, date)}
+                      highlightDates={
+                        Array.isArray(v.dates)
+                          ? v.dates.map((d) => parseDateLocal(d))
+                          : []
                       }
-                      className="rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-blue-900 focus:outline-none focus:ring-1 focus:ring-blue-900"
-                    />
-                  </div>
-
-                  <div className="flex flex-col gap-1">
-                    <label
-                      htmlFor={`to-${v.id}`}
-                      className="text-sm font-medium text-gray-900"
-                    >
-                      Date To
-                    </label>
-                    <input
-                      id={`to-${v.id}`}
-                      type="date"
-                      value={v.dateTo}
-                      onChange={(e) =>
-                        handleChange(`vehicles.${i}.dateTo`, e.target.value)
+                      // backend can later populate v.disabledDates; we keep hook here
+                      filterDate={(day) =>
+                        !(
+                          v.disabledDates &&
+                          v.disabledDates.includes(
+                            formatDateLocal(day)
+                          )
+                        )
                       }
-                      className="rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-blue-900 focus:outline-none focus:ring-1 focus:ring-blue-900"
                     />
+                    <p className="mt-1 text-xs text-gray-600">
+                      Only the days you click will be requested; unavailable days
+                      can be disabled from the backend later.
+                    </p>
                   </div>
 
                   <div className="flex flex-col gap-1">
@@ -363,7 +392,7 @@ export default function Home() {
                       Estimated Cost:{" "}
                     </span>
                     <span className="font-semibold text-blue-900">
-                      {v.estimatedCost.toLocaleString()} PKR
+                      {v.estimatedCost} PKR
                     </span>
                   </div>
                 </div>
@@ -374,13 +403,36 @@ export default function Home() {
           {/* SOP */}
           <section className="rounded-lg border border-gray-200 bg-white p-5 md:p-6">
             <h2 className="mb-3 text-lg font-semibold text-gray-900">Note</h2>
-            <ol className="list-[upper-alpha] list-inside text-sm text-gray-700">
+            <ol className="list-[upper-alpha] list-inside text-sm text-gray-700 ps-4">
               <li className="mb-2 text-sm text-gray-700 font-medium">
-                Fuel, BF vehicle Staff / Drivers&apos; food will be borne by the
-                Clients.
+                Fuel, Staff / Drivers&apos; food will be borne by the Clients.
               </li>
               <li className="mb-2 text-sm text-gray-700 font-medium">
                 Vehicles will be used within a City.
+              </li>
+              <li className="mb-2 text-sm text-gray-700 font-medium">
+                Above quoted rates are for 12 hours per day, after that
+                additional hours:
+                <ul className="list-disc list-inside text-sm text-gray-700 ps-4">
+                  {requisition.vehicles
+                    .filter((veh) => veh.vehicleType)
+                    .map((veh) => {
+                      const selectedVehicle = vehicleOptions.find(
+                        (opt) => opt.value === veh.vehicleType
+                      );
+                      if (!selectedVehicle) return null;
+                      // console.log("selectedVehicle: ", selectedVehicle);
+                      return (
+                        <li
+                          key={selectedVehicle.value}
+                          className="mb-2 text-sm text-gray-700 font-medium"
+                        >
+                          Rs {selectedVehicle.late_charges} per hour for{" "}
+                          {selectedVehicle.label}.
+                        </li>
+                      );
+                    })}
+                </ul>
               </li>
             </ol>
             <p className="mb-2 text-sm text-gray-700">
@@ -410,14 +462,6 @@ export default function Home() {
               quotation. No external API calls are made at this stage.
             </p>
             <div className="flex justify-end gap-2">
-              {/* <Button
-              type="button"
-              variant="secondary"
-              disabled={!canSubmit}
-              onClick={handleAdminPreview}
-            >
-              Admin Preview
-            </Button> */}
               <Button type="submit" disabled={!canSubmit}>
                 Generate Quotation
               </Button>
