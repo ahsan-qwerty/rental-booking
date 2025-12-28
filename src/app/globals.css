@@ -126,7 +126,8 @@
 
 /* React DatePicker – unify selected and highlighted day styles */
 .react-datepicker__day--selected,
-.react-datepicker__day--keyboard-selected {
+.react-datepicker__day--keyboard-selected
+ {
   background-color: #3dcc4a !important; /* green */
   color: #ffffff !important;
 }
@@ -135,4 +136,8 @@
 .react-datepicker__day--keyboard-selected:hover {
   background-color: #15803d;
   color: #ffffff !important;
+}
+
+.react-datepicker__month-container, react-datepicker__month {
+  width: 100% !important;
 }

@@ -1,9 +1,21 @@
 'use client';
 
-import { getDailyRate } from '@/lib/pricing';
+import { useEffect } from "react";
+import { useAuth } from '@/context/AuthContext';
+import { useRouter } from "next/navigation";
 
 export default function QuotePage({ searchParams }) {
+  const {user} = useAuth();
   const raw = searchParams?.data;
+  const router = useRouter();
+
+
+  useEffect(() => {
+    console.log("user: ", user);
+    if (!user) {
+      router.replace("/login");
+    }
+  }, [user, router]);
 
   let requisition = null;
   try {
@@ -27,6 +39,41 @@ export default function QuotePage({ searchParams }) {
 
   const { applicant, vehicles = [], totalCost } = requisition;
 
+  const loggedInUser = user;
+
+  const displayApplicant = {
+    organization:
+      loggedInUser?.organization || applicant?.organization || '-',
+    name:
+      loggedInUser?.full_name ||
+      loggedInUser?.name ||
+      applicant?.name ||
+      '-',
+    designation:
+      loggedInUser?.designation || applicant?.designation || '-',
+    contact_number:
+      loggedInUser?.contact_number ||
+      '-',
+    email: loggedInUser?.email || applicant?.email || '-',
+    office_address:
+      loggedInUser?.office_address ||
+      '-',
+  };
+
+  const getVehicleLabel = (v) => {
+    // If backend later sends a name field, prefer that
+    if (v.vehicleName) return v.vehicleName;
+    // Fallback to id/code
+    return v.vehicleType || 'Vehicle';
+  };
+
+  const getDailyRateFromPayload = (v) => {
+    const days = v.days || (Array.isArray(v.dates) ? v.dates.length : 0);
+    if (!days) return 0;
+    const total = v.estimatedCost || 0;
+    return total / days;
+  };
+
   return (
     <main className="min-h-screen bg-white px-4 py-6 md:px-8 md:py-10">
       <div className="mx-auto max-w-4xl space-y-6">
@@ -47,27 +94,27 @@ export default function QuotePage({ searchParams }) {
           <div className="grid gap-2 text-sm text-gray-800 md:grid-cols-2">
             <div>
               <p className="font-semibold">Organization / Department</p>
-              <p>{applicant?.organization || '-'}</p>
+              <p>{displayApplicant.organization}</p>
             </div>
             <div>
               <p className="font-semibold">Name of Applicant</p>
-              <p>{applicant?.name || '-'}</p>
+              <p>{displayApplicant.name}</p>
             </div>
             <div>
               <p className="font-semibold">Designation</p>
-              <p>{applicant?.designation || '-'}</p>
+              <p>{displayApplicant.designation}</p>
             </div>
             <div>
               <p className="font-semibold">Contact</p>
-              <p>{applicant?.contact || '-'}</p>
+              <p>{displayApplicant.contact_number}</p>
             </div>
             <div>
               <p className="font-semibold">Email</p>
-              <p>{applicant?.email || '-'}</p>
+              <p>{displayApplicant.email}</p>
             </div>
             <div>
               <p className="font-semibold">Office Address</p>
-              <p>{applicant?.officeAddress || '-'}</p>
+              <p>{displayApplicant.office_address}</p>
             </div>
           </div>
         </section>
@@ -84,7 +131,7 @@ export default function QuotePage({ searchParams }) {
                     #
                   </th>
                   <th className="border-b border-gray-200 px-3 py-2 text-left font-medium text-gray-700">
-                    Vehicle Type
+                    Vehicle
                   </th>
                   <th className="border-b border-gray-200 px-3 py-2 text-left font-medium text-gray-700">
                     Period
@@ -102,15 +149,17 @@ export default function QuotePage({ searchParams }) {
               </thead>
               <tbody>
                 {vehicles.map((v, index) => {
-                  const rate = getDailyRate(v.vehicleType);
-                  const lineTotal = v.days && rate ? v.days * rate : 0;
+                  const days = v.days || (Array.isArray(v.dates) ? v.dates.length : 0);
+                  const rate = getDailyRateFromPayload(v);
+                  const lineTotal = v.estimatedCost || days * rate || 0;
+
                   return (
                     <tr key={v.id || index} className="odd:bg-white even:bg-gray-50">
                       <td className="border-b border-gray-200 px-3 py-2">
                         {index + 1}
                       </td>
                       <td className="border-b border-gray-200 px-3 py-2">
-                        {v.vehicleType === 'FORTUNER_1' ? 'Toyota Fortuner 1' : v.vehicleType === 'FORTUNER_2' ? 'Toyota Fortuner 2' : v.vehicleType === 'COASTER_1' ? 'Coaster 1' : 'Coaster 2'}
+                        {getVehicleLabel(v)}
                       </td>
                       <td className="border-b border-gray-200 px-3 py-2">
                         {v.dateFrom && v.dateTo
@@ -118,10 +167,10 @@ export default function QuotePage({ searchParams }) {
                           : '-'}
                       </td>
                       <td className="border-b border-gray-200 px-3 py-2 text-right">
-                        {v.days || '-'}
+                        {days || '-'}
                       </td>
                       <td className="border-b border-gray-200 px-3 py-2 text-right">
-                        {rate ? rate.toLocaleString() : '0'}
+                        {rate ? Math.round(rate).toLocaleString() : '0'}
                       </td>
                       <td className="border-b border-gray-200 px-3 py-2 text-right">
                         {lineTotal ? lineTotal.toLocaleString() : '0'}
@@ -159,7 +208,7 @@ export default function QuotePage({ searchParams }) {
             type="button"
             className="inline-flex items-center rounded-md border border-blue-900 bg-blue-900 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:ring-offset-2"
             onClick={() => {
-                alert('Application submitted.');
+              alert('Application submitted.');
             }}
           >
             Submit Application

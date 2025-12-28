@@ -296,7 +296,7 @@ export default function Home() {
                   </button>
                 </div>
 
-                <div className="mt-3 grid gap-3 md:grid-cols-4">
+                <div className="mt-3 grid gap-3 md:grid-cols-3">
                   <div className="flex flex-col gap-1">
                     <label
                       htmlFor={`vehicle-${v.id}`}
@@ -326,8 +326,30 @@ export default function Home() {
                         </option>
                       ))}
                     </select>
+                    {v.vehicleType && (() => {
+                      const selectedVehicle = vehicleOptions.find(
+                        (opt) => opt.value === v.vehicleType
+                      );
+                      if (!selectedVehicle) return null;
+                      return (
+                        <div className="mt-2 space-y-1 text-xs text-gray-700">
+                          <p>
+                            <span className="font-semibold">Daily Rent:</span>{' '}
+                            {selectedVehicle.daily_rent
+                              ? `${Number(selectedVehicle.daily_rent).toLocaleString()} PKR`
+                              : 'N/A'}
+                          </p>
+                          <p>
+                            <span className="font-semibold">Late Charges:</span>{' '}
+                            {selectedVehicle.late_charges
+                              ? `${Number(selectedVehicle.late_charges).toLocaleString()} PKR/hour`
+                              : 'N/A'}
+                          </p>
+                        </div>
+                      );
+                    })()}
                   </div>
-                  <div className="flex flex-col gap-1 md:col-span-2">
+                  <div className="w-full flex flex-col gap-1">
                     <label className="text-sm font-medium text-gray-900">
                       Select Days (click each required day)
                     </label>
@@ -340,15 +362,26 @@ export default function Home() {
                           ? v.dates.map((d) => parseDateLocal(d))
                           : []
                       }
-                      // backend can later populate v.disabledDates; we keep hook here
-                      filterDate={(day) =>
-                        !(
+                      disabled={!v.vehicleType}
+                      // Disable past days, today, and backend-unavailable days,
+                      // and block all dates when no vehicle is selected
+                      filterDate={(day) => {
+                        if (!v.vehicleType) return false;
+
+                        const candidate = formatDateLocal(day);
+                        const todayStr = formatDateLocal(new Date());
+
+                        if (candidate <= todayStr) return false;
+
+                        if (
                           v.disabledDates &&
-                          v.disabledDates.includes(
-                            formatDateLocal(day)
-                          )
-                        )
-                      }
+                          v.disabledDates.includes(candidate)
+                        ) {
+                          return false;
+                        }
+
+                        return true;
+                      }}
                     />
                     <p className="mt-1 text-xs text-gray-600">
                       Only the days you click will be requested; unavailable days
