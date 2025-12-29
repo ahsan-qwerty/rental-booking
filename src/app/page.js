@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { calculateTotalCost } from "@/lib/pricing";
 import Protected from "@/components/Protected";
 import DatePicker from "react-datepicker";
+import { useAuth } from "@/context/AuthContext";
 
 /* ----------------------------------
    Helpers
@@ -47,6 +48,7 @@ const initialState = {
 };
 
 export default function Home() {
+  const { user } = useAuth();
   const [requisition, setRequisition] = useState(initialState);
   // NEW: fetched from backend
   const [vehicleOptions, setVehicleOptions] = useState([]);
@@ -100,7 +102,9 @@ export default function Home() {
     const selectedVehicle = vehicleOptions.find(
       (opt) => opt.value === vehicle.vehicleType
     );
-    const dailyRent = selectedVehicle ? Number(selectedVehicle.daily_rent || 0) : 0;
+    const dailyRent = selectedVehicle
+      ? Number(selectedVehicle.daily_rent || 0)
+      : 0;
     const estimatedCost = days * dailyRent;
 
     return {
@@ -169,9 +173,7 @@ export default function Home() {
           ? data.unavailable_dates
           : [];
         const unavailableFromSummary = Array.isArray(data.days)
-          ? data.days
-              .filter((d) => d.available === false)
-              .map((d) => d.date)
+          ? data.days.filter((d) => d.available === false).map((d) => d.date)
           : [];
 
         const disabledDates = Array.from(
@@ -192,16 +194,34 @@ export default function Home() {
       });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     const payload = {
       ...requisition,
+      user_id: user?.id, // from Auth context
       status: "SUBMITTED",
     };
 
-    const encoded = encodeURIComponent(JSON.stringify(payload));
-    router.push(`/qoute?data=${encoded}`);
+    console.log("payload: ", payload);
+
+    const res = await fetch(
+      "http://localhost/tdap-bp-cars-backend/api/applications/store.php",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      }
+    );
+
+    const result = await res.json();
+    console.log("result: ", result);
+
+    if (result?.application_id) {
+      router.push(`/qoute?id=${result.application_id}`);
+    } else {
+      alert("Error submitting requisition");
+    }
   };
 
   const canSubmit = requisition.sopAccepted;
@@ -309,10 +329,7 @@ export default function Home() {
                       value={v.vehicleType}
                       onChange={(e) => {
                         const newType = e.target.value;
-                        handleChange(
-                          `vehicles.${i}.vehicleType`,
-                          newType
-                        );
+                        handleChange(`vehicles.${i}.vehicleType`, newType);
                         if (newType) {
                           loadVehicleAvailability(i, newType);
                         }
@@ -326,28 +343,35 @@ export default function Home() {
                         </option>
                       ))}
                     </select>
-                    {v.vehicleType && (() => {
-                      const selectedVehicle = vehicleOptions.find(
-                        (opt) => opt.value === v.vehicleType
-                      );
-                      if (!selectedVehicle) return null;
-                      return (
-                        <div className="mt-2 space-y-1 text-xs text-gray-700">
-                          <p>
-                            <span className="font-semibold">Daily Rent:</span>{' '}
-                            {selectedVehicle.daily_rent
-                              ? `${Number(selectedVehicle.daily_rent).toLocaleString()} PKR`
-                              : 'N/A'}
-                          </p>
-                          <p>
-                            <span className="font-semibold">Late Charges:</span>{' '}
-                            {selectedVehicle.late_charges
-                              ? `${Number(selectedVehicle.late_charges).toLocaleString()} PKR/hour`
-                              : 'N/A'}
-                          </p>
-                        </div>
-                      );
-                    })()}
+                    {v.vehicleType &&
+                      (() => {
+                        const selectedVehicle = vehicleOptions.find(
+                          (opt) => opt.value === v.vehicleType
+                        );
+                        if (!selectedVehicle) return null;
+                        return (
+                          <div className="mt-2 space-y-1 text-xs text-gray-700">
+                            <p>
+                              <span className="font-semibold">Daily Rent:</span>{" "}
+                              {selectedVehicle.daily_rent
+                                ? `${Number(
+                                    selectedVehicle.daily_rent
+                                  ).toLocaleString()} PKR`
+                                : "N/A"}
+                            </p>
+                            <p>
+                              <span className="font-semibold">
+                                Late Charges:
+                              </span>{" "}
+                              {selectedVehicle.late_charges
+                                ? `${Number(
+                                    selectedVehicle.late_charges
+                                  ).toLocaleString()} PKR/hour`
+                                : "N/A"}
+                            </p>
+                          </div>
+                        );
+                      })()}
                   </div>
                   <div className="w-full flex flex-col gap-1">
                     <label className="text-sm font-medium text-gray-900">
@@ -384,8 +408,8 @@ export default function Home() {
                       }}
                     />
                     <p className="mt-1 text-xs text-gray-600">
-                      Only the days you click will be requested; unavailable days
-                      can be disabled from the backend later.
+                      Only the days you click will be requested; unavailable
+                      days can be disabled from the backend later.
                     </p>
                   </div>
 

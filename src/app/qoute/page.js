@@ -1,14 +1,13 @@
-'use client';
+"use client";
 
 import { useEffect } from "react";
-import { useAuth } from '@/context/AuthContext';
+import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
 
 export default function QuotePage({ searchParams }) {
-  const {user} = useAuth();
+  const { user } = useAuth();
   const raw = searchParams?.data;
   const router = useRouter();
-
 
   useEffect(() => {
     console.log("user: ", user);
@@ -17,21 +16,30 @@ export default function QuotePage({ searchParams }) {
     }
   }, [user, router]);
 
-  let requisition = null;
-  try {
-    if (raw) {
-      requisition = JSON.parse(decodeURIComponent(raw));
-    }
-  } catch (e) {
-    requisition = null;
-  }
+  // let requisition = null;
+  // try {
+  //   if (raw) {
+  //     requisition = JSON.parse(decodeURIComponent(raw));
+  //   }
+  // } catch (e) {
+  //   requisition = null;
+  // }
+
+  useEffect(() => {
+    fetch(
+      `http://localhost/tdap-bp-cars-backend/api/applications/${searchParams.id}`
+    )
+      .then((res) => res.json())
+      .then(setRequisition);
+  }, [searchParams.id]);
 
   if (!requisition) {
     return (
       <main className="min-h-screen bg-white px-4 py-6 md:px-8 md:py-10">
         <div className="mx-auto max-w-4xl rounded-lg border border-red-200 bg-red-50 p-6 text-sm text-red-900">
-          Price quotation data is not available. Please return to the requisition
-          form, complete the details, and generate the quotation again.
+          Price quotation data is not available. Please return to the
+          requisition form, complete the details, and generate the quotation
+          again.
         </div>
       </main>
     );
@@ -42,29 +50,20 @@ export default function QuotePage({ searchParams }) {
   const loggedInUser = user;
 
   const displayApplicant = {
-    organization:
-      loggedInUser?.organization || applicant?.organization || '-',
+    organization: loggedInUser?.organization || applicant?.organization || "-",
     name:
-      loggedInUser?.full_name ||
-      loggedInUser?.name ||
-      applicant?.name ||
-      '-',
-    designation:
-      loggedInUser?.designation || applicant?.designation || '-',
-    contact_number:
-      loggedInUser?.contact_number ||
-      '-',
-    email: loggedInUser?.email || applicant?.email || '-',
-    office_address:
-      loggedInUser?.office_address ||
-      '-',
+      loggedInUser?.full_name || loggedInUser?.name || applicant?.name || "-",
+    designation: loggedInUser?.designation || applicant?.designation || "-",
+    contact_number: loggedInUser?.contact_number || "-",
+    email: loggedInUser?.email || applicant?.email || "-",
+    office_address: loggedInUser?.office_address || "-",
   };
 
   const getVehicleLabel = (v) => {
     // If backend later sends a name field, prefer that
     if (v.vehicleName) return v.vehicleName;
     // Fallback to id/code
-    return v.vehicleType || 'Vehicle';
+    return v.vehicleType || "Vehicle";
   };
 
   const getDailyRateFromPayload = (v) => {
@@ -149,12 +148,16 @@ export default function QuotePage({ searchParams }) {
               </thead>
               <tbody>
                 {vehicles.map((v, index) => {
-                  const days = v.days || (Array.isArray(v.dates) ? v.dates.length : 0);
+                  const days =
+                    v.days || (Array.isArray(v.dates) ? v.dates.length : 0);
                   const rate = getDailyRateFromPayload(v);
                   const lineTotal = v.estimatedCost || days * rate || 0;
 
                   return (
-                    <tr key={v.id || index} className="odd:bg-white even:bg-gray-50">
+                    <tr
+                      key={v.id || index}
+                      className="odd:bg-white even:bg-gray-50"
+                    >
                       <td className="border-b border-gray-200 px-3 py-2">
                         {index + 1}
                       </td>
@@ -164,16 +167,16 @@ export default function QuotePage({ searchParams }) {
                       <td className="border-b border-gray-200 px-3 py-2">
                         {v.dateFrom && v.dateTo
                           ? `${v.dateFrom} to ${v.dateTo}`
-                          : '-'}
+                          : "-"}
                       </td>
                       <td className="border-b border-gray-200 px-3 py-2 text-right">
-                        {days || '-'}
+                        {days || "-"}
                       </td>
                       <td className="border-b border-gray-200 px-3 py-2 text-right">
-                        {rate ? Math.round(rate).toLocaleString() : '0'}
+                        {rate ? Math.round(rate).toLocaleString() : "0"}
                       </td>
                       <td className="border-b border-gray-200 px-3 py-2 text-right">
-                        {lineTotal ? lineTotal.toLocaleString() : '0'}
+                        {lineTotal ? lineTotal.toLocaleString() : "0"}
                       </td>
                     </tr>
                   );
@@ -197,10 +200,10 @@ export default function QuotePage({ searchParams }) {
         </section>
 
         <section className="rounded-lg border border-gray-200 bg-gray-50 p-4 text-xs text-gray-700">
-          This quotation is generated for internal departmental use only and does
-          not constitute a financial sanction. Final approval will be subject to
-          the competent authority&apos;s decision and applicable government
-          rules.
+          This quotation is generated for internal departmental use only and
+          does not constitute a financial sanction. Final approval will be
+          subject to the competent authority&apos;s decision and applicable
+          government rules.
         </section>
 
         <section className="flex justify-end">
@@ -208,7 +211,7 @@ export default function QuotePage({ searchParams }) {
             type="button"
             className="inline-flex items-center rounded-md border border-blue-900 bg-blue-900 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:ring-offset-2"
             onClick={() => {
-              alert('Application submitted.');
+              alert("Application submitted.");
             }}
           >
             Submit Application
@@ -218,4 +221,3 @@ export default function QuotePage({ searchParams }) {
     </main>
   );
 }
-

@@ -1,4 +1,4 @@
-export type VehicleType = 'PRADO' | 'LAND_CRUISER';
+export type VehicleType = "PRADO" | "LAND_CRUISER";
 
 export interface Applicant {
   organization: string;
@@ -25,7 +25,5 @@ export interface Requisition {
   vehicles: VehicleRequest[];
   sopAccepted: boolean;
   totalCost: number;
-  status: 'DRAFT' | 'SUBMITTED';
+  status: "DRAFT" | "SUBMITTED";
 }
-
-
