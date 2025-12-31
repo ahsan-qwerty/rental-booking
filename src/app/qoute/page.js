@@ -1,39 +1,62 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
-export default function QuotePage({ searchParams }) {
-  const { user } = useAuth();
-  const raw = searchParams?.data;
+export default function QuotePage() {
+  const [booking, setBooking] = useState(null);
+  const [vehicles, setVehicles] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const { user, loading: authLoading } = useAuth();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const bookingId = searchParams.get("id");
 
   useEffect(() => {
-    console.log("user: ", user);
+    // Don't run fetch until auth is resolved
+    if (authLoading) return;
     if (!user) {
       router.replace("/login");
+      return;
     }
-  }, [user, router]);
 
-  // let requisition = null;
-  // try {
-  //   if (raw) {
-  //     requisition = JSON.parse(decodeURIComponent(raw));
-  //   }
-  // } catch (e) {
-  //   requisition = null;
-  // }
+    if (!bookingId) {
+      setLoading(false);
+      return;
+    }
 
-  useEffect(() => {
-    fetch(
-      `http://localhost/tdap-bp-cars-backend/api/applications/${searchParams.id}`
-    )
-      .then((res) => res.json())
-      .then(setRequisition);
-  }, [searchParams.id]);
+    async function fetchBooking() {
+      try {
+        const res = await fetch(
+          `http://localhost/tdap-bp-cars-backend/api/bookings/show.php?id=${bookingId}`
+        );
+        const data = await res.json();
+        setBooking(data.booking);
+        setVehicles(data.vehicles || []);
+      } catch (err) {
+        console.error("Error fetching booking:", err);
+      } finally {
+        setLoading(false);
+      }
+    }
 
-  if (!requisition) {
+    fetchBooking();
+  }, [user, authLoading, router, bookingId]);
+
+  if (authLoading || loading) {
+    return (
+      <main className="min-h-screen bg-white px-4 py-6 md:px-8 md:py-10">
+        <div className="mx-auto max-w-4xl text-center">
+          Loading quotation...
+        </div>
+      </main>
+    );
+  }
+
+  if (!user) return null;
+
+  if (!booking || !vehicles || vehicles.length === 0) {
     return (
       <main className="min-h-screen bg-white px-4 py-6 md:px-8 md:py-10">
         <div className="mx-auto max-w-4xl rounded-lg border border-red-200 bg-red-50 p-6 text-sm text-red-900">
@@ -45,32 +68,41 @@ export default function QuotePage({ searchParams }) {
     );
   }
 
-  const { applicant, vehicles = [], totalCost } = requisition;
+  const totalCost = booking.total_cost || 0;
 
   const loggedInUser = user;
 
   const displayApplicant = {
-    organization: loggedInUser?.organization || applicant?.organization || "-",
-    name:
-      loggedInUser?.full_name || loggedInUser?.name || applicant?.name || "-",
-    designation: loggedInUser?.designation || applicant?.designation || "-",
+    organization: loggedInUser?.organization || "-",
+    name: loggedInUser?.full_name || loggedInUser?.name || "-",
+    designation: loggedInUser?.designation || "-",
     contact_number: loggedInUser?.contact_number || "-",
-    email: loggedInUser?.email || applicant?.email || "-",
+    email: loggedInUser?.email || "-",
     office_address: loggedInUser?.office_address || "-",
   };
 
   const getVehicleLabel = (v) => {
-    // If backend later sends a name field, prefer that
-    if (v.vehicleName) return v.vehicleName;
-    // Fallback to id/code
-    return v.vehicleType || "Vehicle";
+    return v.vehicle_name || "Vehicle";
   };
 
-  const getDailyRateFromPayload = (v) => {
-    const days = v.days || (Array.isArray(v.dates) ? v.dates.length : 0);
-    if (!days) return 0;
-    const total = v.estimatedCost || 0;
-    return total / days;
+  const parseBookedDays = (v) => {
+    if (Array.isArray(v.booked_days)) return v.booked_days;
+    if (typeof v.booked_days === "string") {
+      try {
+        const parsed = JSON.parse(v.booked_days);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+    return [];
+  };
+
+  const getDateRange = (bookedDays) => {
+    if (!Array.isArray(bookedDays) || bookedDays.length === 0)
+      return { from: "", to: "" };
+    const sorted = [...bookedDays].sort();
+    return { from: sorted[0], to: sorted[sorted.length - 1] };
   };
 
   return (
@@ -148,10 +180,11 @@ export default function QuotePage({ searchParams }) {
               </thead>
               <tbody>
                 {vehicles.map((v, index) => {
-                  const days =
-                    v.days || (Array.isArray(v.dates) ? v.dates.length : 0);
-                  const rate = getDailyRateFromPayload(v);
-                  const lineTotal = v.estimatedCost || days * rate || 0;
+                  const bookedDays = parseBookedDays(v);
+                  const days = v.total_days || bookedDays.length || 0;
+                  const rate = v.daily_rent || 0;
+                  const lineTotal = v.total_price || 0;
+                  const dateRange = getDateRange(bookedDays);
 
                   return (
                     <tr
@@ -165,8 +198,8 @@ export default function QuotePage({ searchParams }) {
                         {getVehicleLabel(v)}
                       </td>
                       <td className="border-b border-gray-200 px-3 py-2">
-                        {v.dateFrom && v.dateTo
-                          ? `${v.dateFrom} to ${v.dateTo}`
+                        {dateRange.from && dateRange.to
+                          ? `${dateRange.from} to ${dateRange.to}`
                           : "-"}
                       </td>
                       <td className="border-b border-gray-200 px-3 py-2 text-right">
@@ -176,7 +209,9 @@ export default function QuotePage({ searchParams }) {
                         {rate ? Math.round(rate).toLocaleString() : "0"}
                       </td>
                       <td className="border-b border-gray-200 px-3 py-2 text-right">
-                        {lineTotal ? lineTotal.toLocaleString() : "0"}
+                        {lineTotal
+                          ? Math.round(lineTotal).toLocaleString()
+                          : "0"}
                       </td>
                     </tr>
                   );

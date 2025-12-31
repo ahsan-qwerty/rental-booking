@@ -198,15 +198,22 @@ export default function Home() {
     e.preventDefault();
 
     const payload = {
-      ...requisition,
-      user_id: user?.id, // from Auth context
-      status: "SUBMITTED",
+      user_id: user?.id,
+      purpose: requisition.purpose,
+      totalCost: requisition.totalCost,
+      vehicles: requisition.vehicles
+        .filter((v) => v.vehicleType && v.dates?.length > 0)
+        .map((v) => ({
+          vehicle_id: v.vehicleType,
+          booked_days: v.dates,
+          estimatedCost: v.estimatedCost,
+        })),
     };
 
-    console.log("payload: ", payload);
+    console.log("payload:", payload);
 
     const res = await fetch(
-      "http://localhost/tdap-bp-cars-backend/api/applications/store.php",
+      "http://localhost/tdap-bp-cars-backend/api/bookings/store.php",
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -215,13 +222,10 @@ export default function Home() {
     );
 
     const result = await res.json();
-    console.log("result: ", result);
+    console.log("result:", result);
 
-    if (result?.application_id) {
-      router.push(`/qoute?id=${result.application_id}`);
-    } else {
-      alert("Error submitting requisition");
-    }
+    if (result?.booking_id) router.push(`/qoute?id=${result.booking_id}`);
+    else alert("Error submitting requisition");
   };
 
   const canSubmit = requisition.sopAccepted;

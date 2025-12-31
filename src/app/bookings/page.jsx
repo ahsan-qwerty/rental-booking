@@ -5,9 +5,9 @@ import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 
 export default function BookingsPage() {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const [bookings, setBookings] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loadingBookings, setLoadingBookings] = useState(true);
 
   useEffect(() => {
     if (!user) return;
@@ -15,21 +15,21 @@ export default function BookingsPage() {
     async function fetchBookings() {
       try {
         const res = await fetch(
-          `http://localhost/tdap-bp-cars-backend/api/bookings/store.php?user_id=${user.id}`
+          `http://localhost/tdap-bp-cars-backend/api/bookings/index.php?user_id=${user.id}`
         );
         const data = await res.json();
-        setBookings(data.bookings || []);
+        setBookings(data.booking || []);
       } catch (err) {
         console.error(err);
       } finally {
-        setLoading(false);
+        setLoadingBookings(false);
       }
     }
 
     fetchBookings();
-  }, [user]);
+  }, [user, loading, loadingBookings]);
 
-  if (loading) return <p className="p-6">Loading bookings...</p>;
+  if (loadingBookings) return <p className="p-6">Loading bookings...</p>;
 
   return (
     <div className="max-w-3xl mx-auto py-10">
@@ -54,7 +54,6 @@ export default function BookingsPage() {
                   </p>
                   <p>Total Cost: PKR {b.total_cost}</p>
                 </div>
-
                 <Link
                   href={`/bookings/${b.id}`}
                   className="text-blue-600 hover:underline self-center"
