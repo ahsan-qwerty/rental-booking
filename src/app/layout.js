@@ -1,9 +1,9 @@
 import { AuthProvider } from "@/context/AuthContext";
 import Navbar from "@/components/Navbar";
+import SidebarLayout from "@/components/SidebarLayout";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import "react-datepicker/dist/react-datepicker.css";
-
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -28,8 +28,10 @@ export default function RootLayout({ children }) {
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <AuthProvider>
-          <Navbar />
-          {children}
+          <SidebarLayout>
+            <Navbar />
+            <main className="flex-1">{children}</main>
+          </SidebarLayout>
         </AuthProvider>
       </body>
     </html>

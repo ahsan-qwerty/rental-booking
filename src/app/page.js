@@ -228,7 +228,10 @@ export default function Home() {
     else alert("Error submitting requisition");
   };
 
-  const canSubmit = requisition.sopAccepted;
+  const canSubmit =
+    requisition.sopAccepted &&
+    requisition.purpose.trim() !== "" &&
+    requisition.vehicles.some((v) => v.vehicleType && v.dates?.length > 0);
 
   const toggleVehicleDay = (vehicleIndex, jsDate) => {
     if (!jsDate) return;
@@ -278,6 +281,7 @@ export default function Home() {
               className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-blue-900 focus:outline-none focus:ring-1 focus:ring-blue-900"
               value={requisition.purpose}
               onChange={(e) => handleChange("purpose", e.target.value)}
+              required
             />
             <p className="mt-1 text-xs text-gray-500">
               Briefly describe the official event, delegation, or activity for
@@ -360,7 +364,7 @@ export default function Home() {
                               {selectedVehicle.daily_rent
                                 ? `${Number(
                                     selectedVehicle.daily_rent
-                                  ).toLocaleString()} PKR`
+                                  ).toLocaleString()} PKR/12 hours`
                                 : "N/A"}
                             </p>
                             <p>
@@ -382,12 +386,22 @@ export default function Home() {
                       Select Days (click each required day)
                     </label>
                     <DatePicker
+                      key={`datepicker-${v.id}-${
+                        Array.isArray(v.dates)
+                          ? [...v.dates].sort().join(",")
+                          : ""
+                      }`}
                       inline
                       selected={null}
                       onChange={(date) => toggleVehicleDay(i, date)}
                       highlightDates={
-                        Array.isArray(v.dates)
-                          ? v.dates.map((d) => parseDateLocal(d))
+                        Array.isArray(v.dates) && v.dates.length > 0
+                          ? v.dates.map((d) => {
+                              const parsed = parseDateLocal(d);
+                              // Normalize to midnight to ensure proper comparison
+                              parsed.setHours(0, 0, 0, 0);
+                              return parsed;
+                            })
                           : []
                       }
                       disabled={!v.vehicleType}
@@ -498,9 +512,16 @@ export default function Home() {
             </ol>
             <p className="mb-2 text-sm text-gray-700">
               The undersigned applicant undertakes to comply with all approved
-              Standard Operating Procedures (SOPs) for use of TDAP bulletproof
-              vehicles. Vehicles will be used strictly for official purposes and
-              all movements shall be logged for audit and review.
+              &nbsp;
+              <a
+                href="https://tdap.gov.pk/wp-content/uploads/2022/01/TDAP-Service-Regulations-2021.pdf"
+                target="_blank"
+                className="text-blue-900 underline"
+              >
+                Standard Operating Procedures (SOPs)
+              </a>{" "}
+              for use of TDAP's bulletproof vehicles. Vehicles will be used
+              strictly for official purposes and all movements shall be logged.
             </p>
             <label className="flex items-start gap-2 text-sm text-gray-900">
               <input
@@ -510,7 +531,7 @@ export default function Home() {
                 onChange={(e) => handleChange("sopAccepted", e.target.checked)}
               />
               <span>
-                I have read and understood the SOPs governing the use of TDAP
+                I have read and understood the SOPs governing the use of TDAP's
                 bulletproof vehicles and agree to abide by them.
               </span>
             </label>
@@ -520,7 +541,7 @@ export default function Home() {
           <section className="flex flex-col gap-2 rounded-lg border border-gray-200 bg-white p-4 md:flex-row md:items-center md:justify-between">
             <p className="text-xs text-gray-600">
               On submission, this information will be used to generate a price
-              quotation. No external API calls are made at this stage.
+              quotation.
             </p>
             <div className="flex justify-end gap-2">
               <Button type="submit" disabled={!canSubmit}>
