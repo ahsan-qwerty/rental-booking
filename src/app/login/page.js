@@ -1,16 +1,16 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { Button } from '@/components/ui/Button';
-import { useAuth } from '@/context/AuthContext'; // <-- add this
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { Button } from "@/components/ui/Button";
+import { useAuth } from "@/context/AuthContext"; // <-- add this
 
 export default function ApplicantLoginPage() {
-  
   const router = useRouter();
   const { login, user, loading } = useAuth(); // <-- add this
-  const [form, setForm] = useState({ email: '', password: '' });
-  const [errorMsg, setErrorMsg] = useState('');
+  const [form, setForm] = useState({ email: "", password: "" });
+  const [errorMsg, setErrorMsg] = useState("");
   useEffect(() => {
     console.log("user: ", user);
     if (user) {
@@ -24,15 +24,18 @@ export default function ApplicantLoginPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setErrorMsg('');
+    setErrorMsg("");
 
     try {
-      const res = await fetch('http://localhost/tdap-bp-cars-backend/api/auth/login.php', {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
-      });
+      const res = await fetch(
+        "http://localhost/tdap-bp-cars-backend/api/auth/login.php",
+        {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(form),
+        }
+      );
 
       const data = await res.json();
       if (data.error) throw new Error(data.error);
@@ -41,7 +44,7 @@ export default function ApplicantLoginPage() {
       login(data.user);
 
       // redirect after successful login
-      router.push('/');
+      router.push("/");
     } catch (err) {
       setErrorMsg(err.message);
     }
@@ -84,6 +87,18 @@ export default function ApplicantLoginPage() {
             Login
           </Button>
         </form>
+
+        <div className="mt-6 text-center">
+          <p className="text-sm text-gray-600">
+            Don&apos;t have an account?{" "}
+            <Link
+              href="/signup"
+              className="font-medium text-blue-900 hover:text-blue-800 hover:underline"
+            >
+              Sign up
+            </Link>
+          </p>
+        </div>
       </div>
     </main>
   );

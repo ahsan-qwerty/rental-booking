@@ -4,13 +4,17 @@ import { usePathname } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import Sidebar from "./Sidebar";
 
-const authPages = ["/login", "/signup", "/admin-login"];
+const authPages = ["/login", "/signup", "/admin/login"];
 
 export default function SidebarLayout({ children }) {
   const pathname = usePathname();
   const { user, loading } = useAuth();
 
-  const shouldShowSidebar = !loading && user && !authPages.includes(pathname);
+  const shouldShowSidebar =
+    !loading &&
+    user &&
+    !authPages.includes(pathname) &&
+    !pathname?.startsWith("/admin");
 
   return (
     <div className="flex min-h-screen">

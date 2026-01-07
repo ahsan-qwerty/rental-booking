@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 
 const navigation = [
@@ -47,11 +47,16 @@ const navigation = [
 
 export default function Sidebar() {
   const pathname = usePathname();
-  const { user, loading } = useAuth();
+  const router = useRouter();
+  const { user, loading, logout } = useAuth();
 
   // Don't show sidebar on auth pages or when loading
-  const authPages = ["/login", "/signup", "/admin-login"];
-  const shouldHideSidebar = loading || !user || authPages.includes(pathname);
+  const authPages = ["/login", "/signup", "/admin/login"];
+  const shouldHideSidebar =
+    loading ||
+    !user ||
+    authPages.includes(pathname) ||
+    pathname?.startsWith("/admin");
 
   if (shouldHideSidebar) {
     return null;
@@ -143,6 +148,28 @@ export default function Sidebar() {
                 {user?.email || ""}
               </p>
             </div>
+            <button
+              onClick={async () => {
+                await logout();
+                router.push("/login");
+              }}
+              className="flex h-8 w-8 items-center justify-center rounded-md text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+              title="Logout"
+            >
+              <svg
+                className="h-5 w-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
+                />
+              </svg>
+            </button>
           </div>
         </div>
       </div>

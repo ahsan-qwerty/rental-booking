@@ -52,6 +52,13 @@ export default function Home() {
   const [requisition, setRequisition] = useState(initialState);
   // NEW: fetched from backend
   const [vehicleOptions, setVehicleOptions] = useState([]);
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!user) {
+      router.push("/login");
+    }
+  });
 
   useEffect(() => {
     fetch("http://localhost/tdap-bp-cars-backend/api/vehicles/list.php")
@@ -69,8 +76,6 @@ export default function Home() {
       })
       .catch(() => setVehicleOptions([]));
   }, []);
-
-  const router = useRouter();
 
   const handleChange = (path, value) => {
     setRequisition((prev) => {
@@ -511,17 +516,15 @@ export default function Home() {
               </li>
             </ol>
             <p className="mb-2 text-sm text-gray-700">
-              The undersigned applicant undertakes to comply with all approved
-              &nbsp;
+              The applicant undertakes to comply with all approved &nbsp;
               <a
-                href="https://tdap.gov.pk/wp-content/uploads/2022/01/TDAP-Service-Regulations-2021.pdf"
+                href="https://tdap.gov.pk/wp-content/uploads/2025/12/POLICY-FOR-RENTAL-UTLIZATION-OF-BULLETPROOF-VEHICLES-TOYOTA-FORTUNER-COASTER-29-SEATER-1.pdf"
                 target="_blank"
                 className="text-blue-900 underline"
               >
                 Standard Operating Procedures (SOPs)
               </a>{" "}
-              for use of TDAP's bulletproof vehicles. Vehicles will be used
-              strictly for official purposes and all movements shall be logged.
+              for use of TDAP's bulletproof vehicles.
             </p>
             <label className="flex items-start gap-2 text-sm text-gray-900">
               <input

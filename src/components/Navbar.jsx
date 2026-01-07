@@ -8,9 +8,10 @@ export default function Navbar() {
   const { user, logout, loading } = useAuth();
   const pathname = usePathname();
 
-  // Don't show navbar on auth pages
-  const authPages = ["/login", "/signup", "/admin-login"];
-  const isAuthPage = authPages.includes(pathname);
+  // Don't show navbar on auth pages or admin pages
+  const authPages = ["/login", "/signup", "/admin/login"];
+  const isAuthPage =
+    authPages.includes(pathname) || pathname?.startsWith("/admin");
 
   if (isAuthPage) {
     return null;

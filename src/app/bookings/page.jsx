@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
+import { useRouter } from "next/navigation";
 
 const getStatusColor = (status) => {
   const statusUpper = status?.toUpperCase() || "";
@@ -40,6 +41,14 @@ export default function BookingsPage() {
   const { user, loading } = useAuth();
   const [bookings, setBookings] = useState([]);
   const [loadingBookings, setLoadingBookings] = useState(true);
+
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!user) {
+      router.push("/login");
+    }
+  });
 
   useEffect(() => {
     if (!user) return;
