@@ -4,6 +4,8 @@ import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import Link from "next/link";
+import { generateBookingInvoicePdf } from "@/lib/invoicePdf";
+import { generateBookingQuotationPdf } from "@/lib/quotationPdf";
 
 const getStatusColor = (status) => {
   const statusUpper = status?.toUpperCase() || "";
@@ -158,26 +160,97 @@ export default function BookingDetailsPage() {
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-6 md:px-8 md:py-10">
       <div className="mx-auto max-w-6xl space-y-6">
-        {/* Back Button */}
-        <Link
-          href="/bookings"
-          className="inline-flex items-center gap-2 text-sm font-medium text-gray-700 hover:text-blue-900 transition-colors"
-        >
-          <svg
-            className="h-4 w-4"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
+        {/* Back & Actions */}
+        <div className="flex flex-col gap-3 justify-between md:flex-row md:items-center">
+          <Link
+            href="/bookings"
+            className="inline-flex items-center gap-2 text-sm font-medium text-gray-700 hover:text-blue-900 transition-colors"
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M15 19l-7-7 7-7"
-            />
-          </svg>
-          Back to bookings
-        </Link>
+            <svg
+              className="h-4 w-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M15 19l-7-7 7-7"
+              />
+            </svg>
+            Back to bookings
+          </Link>
+
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  await generateBookingQuotationPdf({
+                    booking,
+                    vehicles,
+                    renter: user,
+                  });
+                } catch (err) {
+                  console.error("Failed to generate quotation:", err);
+                  alert("Failed to generate quotation. Please try again.");
+                }
+              }}
+              disabled={!booking || !vehicles?.length}
+              className="inline-flex items-center justify-center gap-2 rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:border-gray-300 disabled:bg-gray-200"
+            >
+              <svg
+                className="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                />
+              </svg>
+              Download Quotation
+            </button>
+            {booking?.status?.toUpperCase() === "APPROVED" && (
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    await generateBookingInvoicePdf({
+                      booking,
+                      vehicles,
+                      renter: user,
+                    });
+                  } catch (err) {
+                    console.error("Failed to generate invoice:", err);
+                    alert("Failed to generate invoice. Please try again.");
+                  }
+                }}
+                disabled={!booking || !vehicles?.length}
+                className="inline-flex items-center justify-center gap-2 rounded-md border border-blue-900 bg-blue-900 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-blue-800 disabled:cursor-not-allowed disabled:border-gray-300 disabled:bg-gray-200"
+              >
+                <svg
+                  className="h-4 w-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M12 4v12m0 0l-4-4m4 4l4-4M6 20h12"
+                  />
+                </svg>
+                Download Invoice (PDF)
+              </button>
+            )}
+          </div>
+        </div>
 
         {/* Header */}
         <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
