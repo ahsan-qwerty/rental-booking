@@ -368,8 +368,8 @@ export default function Home() {
                               <span className="font-semibold">Daily Rent:</span>{" "}
                               {selectedVehicle.daily_rent
                                 ? `${Number(
-                                    selectedVehicle.daily_rent
-                                  ).toLocaleString()} PKR/12 hours`
+                                  selectedVehicle.daily_rent
+                                ).toLocaleString()} PKR/12 hours`
                                 : "N/A"}
                             </p>
                             <p>
@@ -378,8 +378,8 @@ export default function Home() {
                               </span>{" "}
                               {selectedVehicle.late_charges
                                 ? `${Number(
-                                    selectedVehicle.late_charges
-                                  ).toLocaleString()} PKR/hour`
+                                  selectedVehicle.late_charges
+                                ).toLocaleString()} PKR/hour`
                                 : "N/A"}
                             </p>
                           </div>
@@ -391,22 +391,21 @@ export default function Home() {
                       Select Days (click each required day)
                     </label>
                     <DatePicker
-                      key={`datepicker-${v.id}-${
-                        Array.isArray(v.dates)
+                      key={`datepicker-${v.id}-${Array.isArray(v.dates)
                           ? [...v.dates].sort().join(",")
                           : ""
-                      }`}
+                        }`}
                       inline
                       selected={null}
                       onChange={(date) => toggleVehicleDay(i, date)}
                       highlightDates={
                         Array.isArray(v.dates) && v.dates.length > 0
                           ? v.dates.map((d) => {
-                              const parsed = parseDateLocal(d);
-                              // Normalize to midnight to ensure proper comparison
-                              parsed.setHours(0, 0, 0, 0);
-                              return parsed;
-                            })
+                            const parsed = parseDateLocal(d);
+                            // Normalize to midnight to ensure proper comparison
+                            parsed.setHours(0, 0, 0, 0);
+                            return parsed;
+                          })
                           : []
                       }
                       disabled={!v.vehicleType}

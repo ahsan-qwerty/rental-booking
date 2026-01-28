@@ -162,25 +162,25 @@ export default function BookingDetailsPage() {
       <div className="mx-auto max-w-6xl space-y-6">
         {/* Back & Actions */}
         <div className="flex flex-col gap-3 justify-between md:flex-row md:items-center">
-          <Link
-            href="/bookings"
-            className="inline-flex items-center gap-2 text-sm font-medium text-gray-700 hover:text-blue-900 transition-colors"
+        <Link
+          href="/bookings"
+          className="inline-flex items-center gap-2 text-sm font-medium text-gray-700 hover:text-blue-900 transition-colors"
+        >
+          <svg
+            className="h-4 w-4"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
           >
-            <svg
-              className="h-4 w-4"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M15 19l-7-7 7-7"
-              />
-            </svg>
-            Back to bookings
-          </Link>
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M15 19l-7-7 7-7"
+            />
+          </svg>
+          Back to bookings
+        </Link>
 
           <div className="flex flex-col gap-2 sm:flex-row">
             <button
