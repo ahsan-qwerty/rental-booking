@@ -392,22 +392,31 @@ export default function Home() {
                     </label>
                     <DatePicker
                       key={`datepicker-${v.id}-${Array.isArray(v.dates)
-                          ? [...v.dates].sort().join(",")
-                          : ""
+                        ? [...v.dates].sort().join(",")
+                        : ""
                         }`}
                       inline
                       selected={null}
-                      onChange={(date) => toggleVehicleDay(i, date)}
-                      highlightDates={
+                      openToDate={
                         Array.isArray(v.dates) && v.dates.length > 0
-                          ? v.dates.map((d) => {
-                            const parsed = parseDateLocal(d);
-                            // Normalize to midnight to ensure proper comparison
-                            parsed.setHours(0, 0, 0, 0);
-                            return parsed;
-                          })
-                          : []
+                          ? (() => {
+                            const sorted = [...v.dates].sort();
+                            const d = parseDateLocal(
+                              sorted[sorted.length - 1]
+                            );
+                            d.setHours(0, 0, 0, 0);
+                            return d;
+                          })()
+                          : undefined
                       }
+                      onChange={(date) => toggleVehicleDay(i, date)}
+                      dayClassName={(date) => {
+                        if (!Array.isArray(v.dates) || v.dates.length === 0) {
+                          return undefined;
+                        }
+                        const dateStr = formatDateLocal(date);
+                        return v.dates.includes(dateStr) ? "react-datepicker__day--highlighted" : undefined;
+                      }}
                       disabled={!v.vehicleType}
                       // Disable past days, today, and backend-unavailable days,
                       // and block all dates when no vehicle is selected
