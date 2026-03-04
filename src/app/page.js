@@ -532,7 +532,7 @@ export default function Home() {
               >
                 Standard Operating Procedures (SOPs)
               </a>{" "}
-              for use of TDAP's bulletproof vehicles.
+              for use of TDAP&apos;s bulletproof vehicles.
             </p>
             <label className="flex items-start gap-2 text-sm text-gray-900">
               <input
@@ -542,7 +542,7 @@ export default function Home() {
                 onChange={(e) => handleChange("sopAccepted", e.target.checked)}
               />
               <span>
-                I have read and understood the SOPs governing the use of TDAP's
+                I have read and understood the SOPs governing the use of TDAP&apos;s
                 bulletproof vehicles and agree to abide by them.
               </span>
             </label>

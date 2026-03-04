@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter, useSearchParams } from "next/navigation";
 
-export default function QuotePage() {
+function QuotePageContent() {
   const [booking, setBooking] = useState(null);
   const [vehicles, setVehicles] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -254,5 +254,21 @@ export default function QuotePage() {
         </section>
       </div>
     </main>
+  );
+}
+
+export default function QuotePage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen bg-white px-4 py-6 md:px-8 md:py-10">
+          <div className="mx-auto max-w-4xl text-center">
+            Loading quotation...
+          </div>
+        </main>
+      }
+    >
+      <QuotePageContent />
+    </Suspense>
   );
 }
