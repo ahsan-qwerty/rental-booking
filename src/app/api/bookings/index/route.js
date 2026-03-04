@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
-import { query } from '@/lib/db';
+import { prisma } from '@/lib/db';
 
 export async function GET(request) {
   try {
     const { searchParams } = new URL(request.url);
-    const user_id = searchParams.get('user_id');
+    const user_id = parseInt(searchParams.get('user_id'));
 
     if (!user_id) {
       return NextResponse.json(
@@ -13,10 +13,22 @@ export async function GET(request) {
       );
     }
 
-    const bookings = await query(
-      'SELECT id, user_id, purpose, status, total_cost, created_at FROM booking WHERE user_id = ? ORDER BY created_at DESC',
-      [user_id]
-    );
+    const bookings = await prisma.booking.findMany({
+      where: {
+        user_id: user_id,
+      },
+      select: {
+        id: true,
+        user_id: true,
+        purpose: true,
+        status: true,
+        total_cost: true,
+        created_at: true,
+      },
+      orderBy: {
+        created_at: 'desc',
+      },
+    });
 
     return NextResponse.json({ booking: bookings });
   } catch (error) {

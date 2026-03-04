@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth';
-import { query } from '@/lib/db';
+import { prisma } from '@/lib/db';
 
 export async function POST(request) {
   try {
@@ -8,7 +8,7 @@ export async function POST(request) {
     await requireAdmin();
 
     const { searchParams } = new URL(request.url);
-    const booking_id = searchParams.get('id');
+    const booking_id = parseInt(searchParams.get('id'));
 
     if (!booking_id) {
       return NextResponse.json(
@@ -26,46 +26,42 @@ export async function POST(request) {
       );
     }
 
-    const status = (data.status || '').trim();
+    const status = (data.status || '').trim().toLowerCase();
 
-    // Validate status value
-    const allowedStatuses = ['reviewed', 'approved', 'rejected', 'admin_reviewed'];
-    if (!allowedStatuses.includes(status.toLowerCase())) {
+    // Validate status value (Prisma enum uses lowercase)
+    const allowedStatuses = ['reviewed', 'approved', 'rejected', 'admin_reviewed', 'submitted', 'pending'];
+    if (!allowedStatuses.includes(status)) {
       return NextResponse.json(
         { error: `Invalid status. Must be one of: ${allowedStatuses.join(', ')}` },
         { status: 400 }
       );
     }
 
-    // Check if booking exists
-    const bookings = await query(
-      'SELECT id FROM booking WHERE id = ? LIMIT 1',
-      [booking_id]
-    );
+    // Check if booking exists and update status
+    const booking = await prisma.booking.update({
+      where: { id: booking_id },
+      data: { status: status },
+      select: {
+        id: true,
+        user_id: true,
+        purpose: true,
+        total_cost: true,
+        status: true,
+        created_at: true,
+      },
+    });
 
-    if (bookings.length === 0) {
+    return NextResponse.json(booking);
+  } catch (error) {
+    console.error('Admin booking status error:', error);
+
+    if (error.code === 'P2025') {
       return NextResponse.json(
         { error: 'Booking not found' },
         { status: 404 }
       );
     }
 
-    // Update booking status
-    await query(
-      'UPDATE booking SET status = ? WHERE id = ?',
-      [status, booking_id]
-    );
-
-    // Fetch updated booking
-    const updatedBookings = await query(
-      'SELECT id, user_id, purpose, total_cost, status, created_at FROM booking WHERE id = ? LIMIT 1',
-      [booking_id]
-    );
-
-    return NextResponse.json(updatedBookings[0]);
-  } catch (error) {
-    console.error('Admin booking status error:', error);
-    
     if (error.message === 'Unauthorized. Please login as admin.' || error.message.includes('Access denied')) {
       return NextResponse.json(
         { error: error.message },

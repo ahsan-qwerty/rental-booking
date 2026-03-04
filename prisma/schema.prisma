@@ -1,0 +1,99 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             Int       @id @default(autoincrement())
+  full_name      String    @db.VarChar(150)
+  organization   String?   @db.VarChar(150)
+  designation    String?   @db.VarChar(100)
+  contact_number String?   @db.VarChar(50)
+  email          String    @unique @db.VarChar(150)
+  password_hash  String    @db.VarChar(255)
+  office_address String?   @db.Text
+  is_active      Boolean   @default(true)
+  created_at     DateTime  @default(now())
+  
+  bookings       Booking[]
+  
+  @@map("users")
+}
+
+model Admin {
+  id            BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  full_name     String    @db.VarChar(100)
+  email         String    @unique @db.VarChar(150)
+  password_hash String    @db.VarChar(255)
+  role          String    @default("admin") @db.VarChar(50)
+  created_at    DateTime  @default(now())
+  updated_at    DateTime  @updatedAt
+  
+  @@map("admins")
+}
+
+model Vehicle {
+  id               Int       @id @default(autoincrement())
+  name             String    @db.VarChar(100)
+  type             String?   @db.VarChar(50)
+  vehicle_number   String?   @db.VarChar(50)
+  daily_rent       Int
+  late_charges     Int?
+  unavailable_dates Json?    @default("[]")
+  status           VehicleStatus @default(active)
+  created_at       DateTime  @default(now())
+  
+  bookingVehicles  BookingVehicle[]
+  
+  @@map("vehicles")
+}
+
+enum VehicleStatus {
+  active
+  inactive
+}
+
+model Booking {
+  id         Int           @id @default(autoincrement())
+  user_id    Int
+  purpose    String?       @db.Text
+  status     BookingStatus @default(pending)
+  total_cost Int           @default(0)
+  created_at DateTime      @default(now())
+  
+  user       User            @relation(fields: [user_id], references: [id])
+  vehicles   BookingVehicle[]
+  
+  @@map("booking")
+}
+
+enum BookingStatus {
+  submitted
+  reviewed
+  admin_reviewed
+  approved
+  pending
+  rejected
+}
+
+model BookingVehicle {
+  id          Int    @id @default(autoincrement())
+  booking_id  Int
+  vehicle_id  Int
+  booked_days Json
+  daily_rent  Int
+  total_days  Int    @default(0)
+  total_price Int    @default(0)
+  
+  booking     Booking @relation(fields: [booking_id], references: [id], onDelete: Cascade)
+  vehicle     Vehicle @relation(fields: [vehicle_id], references: [id])
+  
+  @@map("booking_vehicles")
+}
