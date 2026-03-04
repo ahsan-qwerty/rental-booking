@@ -56,7 +56,7 @@ export default function BookingsPage() {
     async function fetchBookings() {
       try {
         const res = await fetch(
-          `http://localhost/tdap-bp-cars-backend/api/bookings/index.php?user_id=${user.id}`
+          `/api/bookings/index?user_id=${user.id}`
         );
         const data = await res.json();
         setBookings(data.booking || []);

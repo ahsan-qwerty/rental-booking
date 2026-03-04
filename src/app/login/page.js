@@ -28,7 +28,7 @@ export default function ApplicantLoginPage() {
 
     try {
       const res = await fetch(
-        "http://localhost/tdap-bp-cars-backend/api/auth/login.php",
+        "/api/auth/login",
         {
           method: "POST",
           credentials: "include",

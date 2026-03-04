@@ -31,7 +31,7 @@ export default function AdminLoginPage() {
 
     try {
       const res = await fetch(
-        "http://localhost/tdap-bp-cars-backend/api/auth/admin/login.php",
+        "/api/auth/admin/login",
         {
           method: "POST",
           credentials: "include",

@@ -37,7 +37,7 @@ export default function AdminVehiclesPage() {
         setLoading(true);
         // Backend should return a list of vehicles with:
         // id, name, type, daily_rent, late_charges, status, unavailable_dates
-        const { vehicles } = await apiFetch("/vehicles/list.php");
+        const { vehicles } = await apiFetch("/vehicles/list");
         console.log("Vehicles data: ", vehicles);
         setVehicles(Array.isArray(vehicles) ? vehicles : []);
         setError(null);

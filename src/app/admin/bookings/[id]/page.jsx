@@ -91,7 +91,7 @@ export default function AdminBookingDetailsPage() {
         // Note: Backend uses adminAuth() which expects JWT tokens
         // If you get "No Token" error, the backend needs to use session-based auth
         // OR the frontend needs to send JWT tokens
-        const data = await apiFetch(`/auth/admin/bookings/show.php?id=${id}`);
+        const data = await apiFetch(`/auth/admin/bookings/show?id=${id}`);
 
         if (data.error) {
           setError(data.error);
@@ -217,7 +217,7 @@ export default function AdminBookingDetailsPage() {
       // Reviewer -> reviewed, Admin -> admin_reviewed, Super Admin -> approved
       const statusToSend = targetStatus;
       const res = await apiFetch(
-        `/auth/admin/bookings/status.php?id=${booking.id}`,
+        `/auth/admin/bookings/status?id=${booking.id}`,
         {
           method: "POST",
           body: JSON.stringify({ status: statusToSend }),

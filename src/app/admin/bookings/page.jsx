@@ -67,7 +67,7 @@ export default function AdminBookingsPage() {
     async function fetchBookings() {
       try {
         setLoading(true);
-        const data = await apiFetch("/auth/admin/bookings.php");
+        const data = await apiFetch("/auth/admin/bookings");
         console.log("bookings data: ", data);
         setBookings(data || []);
         setError(null);

@@ -61,7 +61,7 @@ export default function Home() {
   });
 
   useEffect(() => {
-    fetch("http://localhost/tdap-bp-cars-backend/api/vehicles/list.php")
+    fetch("/api/vehicles/list")
       .then((res) => res.json())
       .then((data) => {
         setVehicleOptions(
@@ -158,7 +158,7 @@ export default function Home() {
     const endStr = formatDateLocal(horizon);
 
     fetch(
-      "http://localhost/tdap-bp-cars-backend/api/vehicles/availability.php",
+      "/api/vehicles/availability",
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -218,7 +218,7 @@ export default function Home() {
     console.log("payload:", payload);
 
     const res = await fetch(
-      "http://localhost/tdap-bp-cars-backend/api/bookings/store.php",
+      "/api/bookings/store",
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },

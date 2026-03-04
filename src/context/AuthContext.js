@@ -12,7 +12,7 @@ export function AuthProvider({ children }) {
   // load user on page load (persistent login)
   useEffect(() => {
     async function loadUser() {
-      const data = await apiFetch("/auth/me.php");
+      const data = await apiFetch("/auth/me");
       console.log("data: ", data);
       if (data.loggedIn) setUser(data.user);
       setLoading(false);
@@ -22,7 +22,7 @@ export function AuthProvider({ children }) {
 
   const login = (user) => setUser(user);
   const logout = async () => {
-    await apiFetch("/auth/logout.php", { method: "POST" });
+    await apiFetch("/auth/logout", { method: "POST" });
     setUser(null);
   };
 

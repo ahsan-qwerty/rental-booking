@@ -29,7 +29,7 @@ export default function QuotePage() {
     async function fetchBooking() {
       try {
         const res = await fetch(
-          `http://localhost/tdap-bp-cars-backend/api/bookings/show.php?id=${bookingId}`
+          `/api/bookings/show?id=${bookingId}`
         );
         const data = await res.json();
         setBooking(data.booking);

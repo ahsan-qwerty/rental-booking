@@ -36,7 +36,7 @@ export default function SignupPage() {
 
     try {
       const res = await fetch(
-        `http://localhost/tdap-bp-cars-backend/api/auth/signup.php`,
+        `/api/auth/signup`,
         {
           method: "POST",
           credentials: "include",

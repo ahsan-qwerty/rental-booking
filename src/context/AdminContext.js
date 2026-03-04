@@ -13,7 +13,7 @@ export function AdminProvider({ children }) {
   useEffect(() => {
     async function loadAdmin() {
       try {
-        const data = await apiFetch("/auth/admin/me.php");
+        const data = await apiFetch("/auth/admin/me");
         console.log("Admin data: ", data);
         if (data.loggedIn && data.admin) {
           setAdmin(data.admin);
@@ -36,7 +36,7 @@ export function AdminProvider({ children }) {
   const login = (admin) => setAdmin(admin);
   const logout = async () => {
     try {
-      await apiFetch("/auth/admin/logout.php", { method: "POST" });
+      await apiFetch("/auth/admin/logout", { method: "POST" });
     } catch (err) {
       console.error("Logout error:", err);
     } finally {

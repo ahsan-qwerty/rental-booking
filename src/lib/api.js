@@ -1,4 +1,4 @@
-export const API_URL = "http://localhost/tdap-bp-cars-backend/api";
+export const API_URL = "/api";
 
 export async function apiFetch(endpoint, options = {}) {
   const res = await fetch(`${API_URL}${endpoint}`, {
