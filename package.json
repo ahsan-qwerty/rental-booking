@@ -10,7 +10,9 @@
     "lint": "eslint",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
-    "prisma:studio": "prisma studio"
+    "prisma:studio": "prisma studio",
+    "prisma:seed": "tsx prisma/seed/vehicles.ts",
+    "prisma:seed:admins": "tsx prisma/seed/admins.ts"
   },
   "dependencies": {
     "@prisma/adapter-mariadb": "^7.3.0",

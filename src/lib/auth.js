@@ -146,7 +146,11 @@ export async function verifyAdminPassword(email, password) {
 
   // Remove password_hash from returned admin
   const { password_hash, ...adminWithoutPassword } = admin;
-  return adminWithoutPassword;
+  return {
+    ...adminWithoutPassword,
+    // Normalize BigInt to Number for JSON serialization and cookies
+    id: typeof admin.id === "bigint" ? Number(admin.id) : admin.id,
+  };
 }
 
 /**
