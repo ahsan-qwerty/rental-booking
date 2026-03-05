@@ -645,8 +645,8 @@ export default function AdminBookingDetailsPage() {
                 {isSuperadmin
                   ? "Approved"
                   : isAdminApprover
-                    ? "Sent for Approval"
-                    : "Sent to Admin"}
+                    ? "Recommended to Super Admin"
+                    : "Recommended to Admin"}
               </>
             ) : (
               <>
@@ -666,8 +666,8 @@ export default function AdminBookingDetailsPage() {
                 {isSuperadmin
                   ? "Approve"
                   : isAdminApprover
-                    ? "Submit"
-                    : "Submit"}
+                    ? "Recommend to Super Admin"
+                    : "Recommend to Admin"}
               </>
             )}
           </button>

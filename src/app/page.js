@@ -269,7 +269,7 @@ export default function Home() {
               Trade Development Authority of Pakistan (TDAP)
             </p>
             <h1 className="mt-1 text-center text-xl font-bold text-gray-900 md:text-2xl">
-              REQUISITION FORM FOR BULLETPROOF VEHICLES OF TDAP ON RENT BASIS
+              FORM TO HIRE BULLETPROOF VEHICLES OF TDAP
             </h1>
           </header>
 

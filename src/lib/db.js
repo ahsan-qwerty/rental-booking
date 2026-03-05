@@ -24,7 +24,7 @@ function createPrismaClient() {
   const dbHost =
     process.env.DB_HOST ||
     process.env.MYSQLHOST ||
-    'yamabiko.proxy.rlwy.net';
+    'tramway.proxy.rlwy.net';
   const dbPort = parseInt(
     process.env.DB_PORT ||
     process.env.MYSQLPORT ||
@@ -38,7 +38,7 @@ function createPrismaClient() {
   const dbPassword =
     process.env.DB_PASSWORD ||
     process.env.MYSQLPASSWORD ||
-    'SkWqshPLZhadSaMFlOjZLKlFBRqSneCC';
+    'EiOwhjojramlKAFfUENwOJeRnTKttBdG';
   const dbName =
     process.env.DB_NAME ||
     process.env.MYSQLDATABASE ||
