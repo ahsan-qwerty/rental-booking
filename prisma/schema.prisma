@@ -66,6 +66,9 @@ model Booking {
   purpose    String?       @db.Text
   status     BookingStatus @default(pending)
   total_cost Int           @default(0)
+  reviewer_remark   String? @db.Text
+  admin_remark      String? @db.Text
+  superadmin_remark String? @db.Text
   created_at DateTime      @default(now())
   
   user       User            @relation(fields: [user_id], references: [id])

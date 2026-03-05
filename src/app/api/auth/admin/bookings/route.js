@@ -49,6 +49,9 @@ export async function GET() {
       purpose: booking.purpose,
       total_cost: booking.total_cost,
       status: booking.status,
+      reviewer_remark: booking.reviewer_remark,
+      admin_remark: booking.admin_remark,
+      superadmin_remark: booking.superadmin_remark,
       created_at: booking.created_at,
       users: booking.user,
       vehicles: booking.vehicles.map((bv) => ({
