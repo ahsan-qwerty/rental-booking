@@ -81,6 +81,7 @@ export default function AdminBookingDetailsPage() {
   const [error, setError] = useState(null);
   const [reviewing, setReviewing] = useState(false);
   const [reviewError, setReviewError] = useState(null);
+  const [remark, setRemark] = useState("");
 
   useEffect(() => {
     if (!id || authLoading) return;
@@ -98,6 +99,20 @@ export default function AdminBookingDetailsPage() {
         } else {
           // Backend returns booking with users and vehicles nested
           setBooking(data);
+          // Pre-fill remark for current role (if any)
+          const role = (admin?.role || "").toLowerCase();
+          const isSuperadmin = role.includes("superadmin");
+          const isAdminApprover = !isSuperadmin && role.includes("admin");
+          const isReviewer = !isSuperadmin && !isAdminApprover;
+
+          const existingRemark = isSuperadmin
+            ? data.superadmin_remark
+            : isAdminApprover
+              ? data.admin_remark
+              : isReviewer
+                ? data.reviewer_remark
+                : "";
+          setRemark(existingRemark || "");
         }
       } catch (err) {
         console.error("Failed to fetch booking:", err);
@@ -220,7 +235,7 @@ export default function AdminBookingDetailsPage() {
         `/auth/admin/bookings/status?id=${booking.id}`,
         {
           method: "POST",
-          body: JSON.stringify({ status: statusToSend }),
+          body: JSON.stringify({ status: statusToSend, remark }),
         }
       );
 
@@ -605,6 +620,57 @@ export default function AdminBookingDetailsPage() {
                   </tr>
                 </tfoot>
               </table>
+            </div>
+          )}
+        </div>
+
+        {/* Remarks */}
+        <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+          <h2 className="mb-4 text-lg font-semibold text-gray-900">Remarks</h2>
+
+          <div className="grid gap-4 md:grid-cols-3">
+            <div className="rounded-md border border-gray-200 bg-gray-50 p-3">
+              <p className="text-xs font-semibold uppercase tracking-wide text-gray-600">
+                Reviewer
+              </p>
+              <p className="mt-2 whitespace-pre-wrap text-sm text-gray-900">
+                {booking.reviewer_remark || "—"}
+              </p>
+            </div>
+            <div className="rounded-md border border-gray-200 bg-gray-50 p-3">
+              <p className="text-xs font-semibold uppercase tracking-wide text-gray-600">
+                Admin
+              </p>
+              <p className="mt-2 whitespace-pre-wrap text-sm text-gray-900">
+                {booking.admin_remark || "—"}
+              </p>
+            </div>
+            <div className="rounded-md border border-gray-200 bg-gray-50 p-3">
+              <p className="text-xs font-semibold uppercase tracking-wide text-gray-600">
+                Super Admin
+              </p>
+              <p className="mt-2 whitespace-pre-wrap text-sm text-gray-900">
+                {booking.superadmin_remark || "—"}
+              </p>
+            </div>
+          </div>
+
+          {/* Current role remark input */}
+          {!!targetStatus && (
+            <div className="mt-5">
+              <label className="block text-sm font-medium text-gray-900">
+                Your remark ({isSuperadmin ? "Super Admin" : isAdminApprover ? "Admin" : "Reviewer"})
+              </label>
+              <textarea
+                value={remark}
+                onChange={(e) => setRemark(e.target.value)}
+                rows={4}
+                placeholder="Write your remarks here…"
+                className="mt-2 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-blue-900 focus:outline-none focus:ring-1 focus:ring-blue-900"
+              />
+              <p className="mt-2 text-xs text-gray-600">
+                This remark will be saved when you click the approve/recommend button.
+              </p>
             </div>
           )}
         </div>

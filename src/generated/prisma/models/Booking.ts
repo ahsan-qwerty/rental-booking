@@ -44,6 +44,9 @@ export type BookingMinAggregateOutputType = {
   purpose: string | null
   status: $Enums.BookingStatus | null
   total_cost: number | null
+  reviewer_remark: string | null
+  admin_remark: string | null
+  superadmin_remark: string | null
   created_at: Date | null
 }
 
@@ -53,6 +56,9 @@ export type BookingMaxAggregateOutputType = {
   purpose: string | null
   status: $Enums.BookingStatus | null
   total_cost: number | null
+  reviewer_remark: string | null
+  admin_remark: string | null
+  superadmin_remark: string | null
   created_at: Date | null
 }
 
@@ -62,6 +68,9 @@ export type BookingCountAggregateOutputType = {
   purpose: number
   status: number
   total_cost: number
+  reviewer_remark: number
+  admin_remark: number
+  superadmin_remark: number
   created_at: number
   _all: number
 }
@@ -85,6 +94,9 @@ export type BookingMinAggregateInputType = {
   purpose?: true
   status?: true
   total_cost?: true
+  reviewer_remark?: true
+  admin_remark?: true
+  superadmin_remark?: true
   created_at?: true
 }
 
@@ -94,6 +106,9 @@ export type BookingMaxAggregateInputType = {
   purpose?: true
   status?: true
   total_cost?: true
+  reviewer_remark?: true
+  admin_remark?: true
+  superadmin_remark?: true
   created_at?: true
 }
 
@@ -103,6 +118,9 @@ export type BookingCountAggregateInputType = {
   purpose?: true
   status?: true
   total_cost?: true
+  reviewer_remark?: true
+  admin_remark?: true
+  superadmin_remark?: true
   created_at?: true
   _all?: true
 }
@@ -199,6 +217,9 @@ export type BookingGroupByOutputType = {
   purpose: string | null
   status: $Enums.BookingStatus
   total_cost: number
+  reviewer_remark: string | null
+  admin_remark: string | null
+  superadmin_remark: string | null
   created_at: Date
   _count: BookingCountAggregateOutputType | null
   _avg: BookingAvgAggregateOutputType | null
@@ -231,6 +252,9 @@ export type BookingWhereInput = {
   purpose?: Prisma.StringNullableFilter<"Booking"> | string | null
   status?: Prisma.EnumBookingStatusFilter<"Booking"> | $Enums.BookingStatus
   total_cost?: Prisma.IntFilter<"Booking"> | number
+  reviewer_remark?: Prisma.StringNullableFilter<"Booking"> | string | null
+  admin_remark?: Prisma.StringNullableFilter<"Booking"> | string | null
+  superadmin_remark?: Prisma.StringNullableFilter<"Booking"> | string | null
   created_at?: Prisma.DateTimeFilter<"Booking"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   vehicles?: Prisma.BookingVehicleListRelationFilter
@@ -242,6 +266,9 @@ export type BookingOrderByWithRelationInput = {
   purpose?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   total_cost?: Prisma.SortOrder
+  reviewer_remark?: Prisma.SortOrderInput | Prisma.SortOrder
+  admin_remark?: Prisma.SortOrderInput | Prisma.SortOrder
+  superadmin_remark?: Prisma.SortOrderInput | Prisma.SortOrder
   created_at?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   vehicles?: Prisma.BookingVehicleOrderByRelationAggregateInput
@@ -257,6 +284,9 @@ export type BookingWhereUniqueInput = Prisma.AtLeast<{
   purpose?: Prisma.StringNullableFilter<"Booking"> | string | null
   status?: Prisma.EnumBookingStatusFilter<"Booking"> | $Enums.BookingStatus
   total_cost?: Prisma.IntFilter<"Booking"> | number
+  reviewer_remark?: Prisma.StringNullableFilter<"Booking"> | string | null
+  admin_remark?: Prisma.StringNullableFilter<"Booking"> | string | null
+  superadmin_remark?: Prisma.StringNullableFilter<"Booking"> | string | null
   created_at?: Prisma.DateTimeFilter<"Booking"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   vehicles?: Prisma.BookingVehicleListRelationFilter
@@ -268,6 +298,9 @@ export type BookingOrderByWithAggregationInput = {
   purpose?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   total_cost?: Prisma.SortOrder
+  reviewer_remark?: Prisma.SortOrderInput | Prisma.SortOrder
+  admin_remark?: Prisma.SortOrderInput | Prisma.SortOrder
+  superadmin_remark?: Prisma.SortOrderInput | Prisma.SortOrder
   created_at?: Prisma.SortOrder
   _count?: Prisma.BookingCountOrderByAggregateInput
   _avg?: Prisma.BookingAvgOrderByAggregateInput
@@ -285,6 +318,9 @@ export type BookingScalarWhereWithAggregatesInput = {
   purpose?: Prisma.StringNullableWithAggregatesFilter<"Booking"> | string | null
   status?: Prisma.EnumBookingStatusWithAggregatesFilter<"Booking"> | $Enums.BookingStatus
   total_cost?: Prisma.IntWithAggregatesFilter<"Booking"> | number
+  reviewer_remark?: Prisma.StringNullableWithAggregatesFilter<"Booking"> | string | null
+  admin_remark?: Prisma.StringNullableWithAggregatesFilter<"Booking"> | string | null
+  superadmin_remark?: Prisma.StringNullableWithAggregatesFilter<"Booking"> | string | null
   created_at?: Prisma.DateTimeWithAggregatesFilter<"Booking"> | Date | string
 }
 
@@ -292,6 +328,9 @@ export type BookingCreateInput = {
   purpose?: string | null
   status?: $Enums.BookingStatus
   total_cost?: number
+  reviewer_remark?: string | null
+  admin_remark?: string | null
+  superadmin_remark?: string | null
   created_at?: Date | string
   user: Prisma.UserCreateNestedOneWithoutBookingsInput
   vehicles?: Prisma.BookingVehicleCreateNestedManyWithoutBookingInput
@@ -303,6 +342,9 @@ export type BookingUncheckedCreateInput = {
   purpose?: string | null
   status?: $Enums.BookingStatus
   total_cost?: number
+  reviewer_remark?: string | null
+  admin_remark?: string | null
+  superadmin_remark?: string | null
   created_at?: Date | string
   vehicles?: Prisma.BookingVehicleUncheckedCreateNestedManyWithoutBookingInput
 }
@@ -311,6 +353,9 @@ export type BookingUpdateInput = {
   purpose?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   total_cost?: Prisma.IntFieldUpdateOperationsInput | number
+  reviewer_remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  admin_remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  superadmin_remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutBookingsNestedInput
   vehicles?: Prisma.BookingVehicleUpdateManyWithoutBookingNestedInput
@@ -322,6 +367,9 @@ export type BookingUncheckedUpdateInput = {
   purpose?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   total_cost?: Prisma.IntFieldUpdateOperationsInput | number
+  reviewer_remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  admin_remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  superadmin_remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   vehicles?: Prisma.BookingVehicleUncheckedUpdateManyWithoutBookingNestedInput
 }
@@ -332,6 +380,9 @@ export type BookingCreateManyInput = {
   purpose?: string | null
   status?: $Enums.BookingStatus
   total_cost?: number
+  reviewer_remark?: string | null
+  admin_remark?: string | null
+  superadmin_remark?: string | null
   created_at?: Date | string
 }
 
@@ -339,6 +390,9 @@ export type BookingUpdateManyMutationInput = {
   purpose?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   total_cost?: Prisma.IntFieldUpdateOperationsInput | number
+  reviewer_remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  admin_remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  superadmin_remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -348,6 +402,9 @@ export type BookingUncheckedUpdateManyInput = {
   purpose?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   total_cost?: Prisma.IntFieldUpdateOperationsInput | number
+  reviewer_remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  admin_remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  superadmin_remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -373,6 +430,9 @@ export type BookingCountOrderByAggregateInput = {
   purpose?: Prisma.SortOrder
   status?: Prisma.SortOrder
   total_cost?: Prisma.SortOrder
+  reviewer_remark?: Prisma.SortOrder
+  admin_remark?: Prisma.SortOrder
+  superadmin_remark?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
 }
 
@@ -388,6 +448,9 @@ export type BookingMaxOrderByAggregateInput = {
   purpose?: Prisma.SortOrder
   status?: Prisma.SortOrder
   total_cost?: Prisma.SortOrder
+  reviewer_remark?: Prisma.SortOrder
+  admin_remark?: Prisma.SortOrder
+  superadmin_remark?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
 }
 
@@ -397,6 +460,9 @@ export type BookingMinOrderByAggregateInput = {
   purpose?: Prisma.SortOrder
   status?: Prisma.SortOrder
   total_cost?: Prisma.SortOrder
+  reviewer_remark?: Prisma.SortOrder
+  admin_remark?: Prisma.SortOrder
+  superadmin_remark?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
 }
 
@@ -475,6 +541,9 @@ export type BookingCreateWithoutUserInput = {
   purpose?: string | null
   status?: $Enums.BookingStatus
   total_cost?: number
+  reviewer_remark?: string | null
+  admin_remark?: string | null
+  superadmin_remark?: string | null
   created_at?: Date | string
   vehicles?: Prisma.BookingVehicleCreateNestedManyWithoutBookingInput
 }
@@ -484,6 +553,9 @@ export type BookingUncheckedCreateWithoutUserInput = {
   purpose?: string | null
   status?: $Enums.BookingStatus
   total_cost?: number
+  reviewer_remark?: string | null
+  admin_remark?: string | null
+  superadmin_remark?: string | null
   created_at?: Date | string
   vehicles?: Prisma.BookingVehicleUncheckedCreateNestedManyWithoutBookingInput
 }
@@ -523,6 +595,9 @@ export type BookingScalarWhereInput = {
   purpose?: Prisma.StringNullableFilter<"Booking"> | string | null
   status?: Prisma.EnumBookingStatusFilter<"Booking"> | $Enums.BookingStatus
   total_cost?: Prisma.IntFilter<"Booking"> | number
+  reviewer_remark?: Prisma.StringNullableFilter<"Booking"> | string | null
+  admin_remark?: Prisma.StringNullableFilter<"Booking"> | string | null
+  superadmin_remark?: Prisma.StringNullableFilter<"Booking"> | string | null
   created_at?: Prisma.DateTimeFilter<"Booking"> | Date | string
 }
 
@@ -530,6 +605,9 @@ export type BookingCreateWithoutVehiclesInput = {
   purpose?: string | null
   status?: $Enums.BookingStatus
   total_cost?: number
+  reviewer_remark?: string | null
+  admin_remark?: string | null
+  superadmin_remark?: string | null
   created_at?: Date | string
   user: Prisma.UserCreateNestedOneWithoutBookingsInput
 }
@@ -540,6 +618,9 @@ export type BookingUncheckedCreateWithoutVehiclesInput = {
   purpose?: string | null
   status?: $Enums.BookingStatus
   total_cost?: number
+  reviewer_remark?: string | null
+  admin_remark?: string | null
+  superadmin_remark?: string | null
   created_at?: Date | string
 }
 
@@ -563,6 +644,9 @@ export type BookingUpdateWithoutVehiclesInput = {
   purpose?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   total_cost?: Prisma.IntFieldUpdateOperationsInput | number
+  reviewer_remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  admin_remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  superadmin_remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutBookingsNestedInput
 }
@@ -573,6 +657,9 @@ export type BookingUncheckedUpdateWithoutVehiclesInput = {
   purpose?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   total_cost?: Prisma.IntFieldUpdateOperationsInput | number
+  reviewer_remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  admin_remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  superadmin_remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -581,6 +668,9 @@ export type BookingCreateManyUserInput = {
   purpose?: string | null
   status?: $Enums.BookingStatus
   total_cost?: number
+  reviewer_remark?: string | null
+  admin_remark?: string | null
+  superadmin_remark?: string | null
   created_at?: Date | string
 }
 
@@ -588,6 +678,9 @@ export type BookingUpdateWithoutUserInput = {
   purpose?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   total_cost?: Prisma.IntFieldUpdateOperationsInput | number
+  reviewer_remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  admin_remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  superadmin_remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   vehicles?: Prisma.BookingVehicleUpdateManyWithoutBookingNestedInput
 }
@@ -597,6 +690,9 @@ export type BookingUncheckedUpdateWithoutUserInput = {
   purpose?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   total_cost?: Prisma.IntFieldUpdateOperationsInput | number
+  reviewer_remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  admin_remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  superadmin_remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   vehicles?: Prisma.BookingVehicleUncheckedUpdateManyWithoutBookingNestedInput
 }
@@ -606,6 +702,9 @@ export type BookingUncheckedUpdateManyWithoutUserInput = {
   purpose?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   total_cost?: Prisma.IntFieldUpdateOperationsInput | number
+  reviewer_remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  admin_remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  superadmin_remark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -646,6 +745,9 @@ export type BookingSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   purpose?: boolean
   status?: boolean
   total_cost?: boolean
+  reviewer_remark?: boolean
+  admin_remark?: boolean
+  superadmin_remark?: boolean
   created_at?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   vehicles?: boolean | Prisma.Booking$vehiclesArgs<ExtArgs>
@@ -660,10 +762,13 @@ export type BookingSelectScalar = {
   purpose?: boolean
   status?: boolean
   total_cost?: boolean
+  reviewer_remark?: boolean
+  admin_remark?: boolean
+  superadmin_remark?: boolean
   created_at?: boolean
 }
 
-export type BookingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "user_id" | "purpose" | "status" | "total_cost" | "created_at", ExtArgs["result"]["booking"]>
+export type BookingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "user_id" | "purpose" | "status" | "total_cost" | "reviewer_remark" | "admin_remark" | "superadmin_remark" | "created_at", ExtArgs["result"]["booking"]>
 export type BookingInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   vehicles?: boolean | Prisma.Booking$vehiclesArgs<ExtArgs>
@@ -682,6 +787,9 @@ export type $BookingPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     purpose: string | null
     status: $Enums.BookingStatus
     total_cost: number
+    reviewer_remark: string | null
+    admin_remark: string | null
+    superadmin_remark: string | null
     created_at: Date
   }, ExtArgs["result"]["booking"]>
   composites: {}
@@ -1059,6 +1167,9 @@ export interface BookingFieldRefs {
   readonly purpose: Prisma.FieldRef<"Booking", 'String'>
   readonly status: Prisma.FieldRef<"Booking", 'BookingStatus'>
   readonly total_cost: Prisma.FieldRef<"Booking", 'Int'>
+  readonly reviewer_remark: Prisma.FieldRef<"Booking", 'String'>
+  readonly admin_remark: Prisma.FieldRef<"Booking", 'String'>
+  readonly superadmin_remark: Prisma.FieldRef<"Booking", 'String'>
   readonly created_at: Prisma.FieldRef<"Booking", 'DateTime'>
 }
     

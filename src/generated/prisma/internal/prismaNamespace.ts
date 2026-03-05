@@ -827,6 +827,9 @@ export const BookingScalarFieldEnum = {
   purpose: 'purpose',
   status: 'status',
   total_cost: 'total_cost',
+  reviewer_remark: 'reviewer_remark',
+  admin_remark: 'admin_remark',
+  superadmin_remark: 'superadmin_remark',
   created_at: 'created_at'
 } as const
 
@@ -927,7 +930,10 @@ export type VehicleOrderByRelevanceFieldEnum = (typeof VehicleOrderByRelevanceFi
 
 
 export const BookingOrderByRelevanceFieldEnum = {
-  purpose: 'purpose'
+  purpose: 'purpose',
+  reviewer_remark: 'reviewer_remark',
+  admin_remark: 'admin_remark',
+  superadmin_remark: 'superadmin_remark'
 } as const
 
 export type BookingOrderByRelevanceFieldEnum = (typeof BookingOrderByRelevanceFieldEnum)[keyof typeof BookingOrderByRelevanceFieldEnum]
